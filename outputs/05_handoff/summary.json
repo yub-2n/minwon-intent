@@ -1,0 +1,86 @@
+{
+  "target_acc": 0.95,
+  "rule": "임계값은 val에서만 선택, test는 한 번만 채점",
+  "category": {
+    "roberta": {
+      "val_chosen": {
+        "threshold": 0.96,
+        "auto_rate": 0.54,
+        "auto_acc": 0.9555,
+        "auto_macro_f1": 0.7651,
+        "handed_acc_if_model": 0.6229
+      },
+      "range_extended": true,
+      "test": {
+        "threshold": 0.96,
+        "auto_rate": 0.5382,
+        "auto_acc": 0.9559,
+        "auto_macro_f1": 0.7754,
+        "handed_acc_if_model": 0.627
+      },
+      "test_all_auto_acc": 0.804,
+      "run": "category_roberta_e2_lr3e-05"
+    },
+    "tfidf": {
+      "val_chosen": {
+        "threshold": 1.3551782511478825,
+        "auto_rate": 0.45,
+        "auto_acc": 0.9511,
+        "auto_macro_f1": 0.8041,
+        "handed_acc_if_model": 0.634
+      },
+      "range_extended": false,
+      "test": {
+        "threshold": 1.3551782511478825,
+        "auto_rate": 0.4527,
+        "auto_acc": 0.9528,
+        "auto_macro_f1": 0.8056,
+        "handed_acc_if_model": 0.6275
+      },
+      "test_all_auto_acc": 0.7748,
+      "train_sec": 343.1,
+      "note": "threshold = SVM margin(1등-2등), 검증셋 분위수에서 고름"
+    }
+  },
+  "label70": {
+    "roberta": {
+      "val_chosen": {
+        "threshold": 0.85,
+        "auto_rate": 0.856,
+        "auto_acc": 0.9521,
+        "auto_macro_f1": 0.6211,
+        "handed_acc_if_model": 0.5354
+      },
+      "range_extended": false,
+      "test": {
+        "threshold": 0.85,
+        "auto_rate": 0.8576,
+        "auto_acc": 0.9505,
+        "auto_macro_f1": 0.5772,
+        "handed_acc_if_model": 0.5154
+      },
+      "test_all_auto_acc": 0.8886,
+      "run": "label70_roberta_e2_lr3e-05"
+    },
+    "tfidf": {
+      "val_chosen": {
+        "threshold": 0.5948330768516635,
+        "auto_rate": 0.76,
+        "auto_acc": 0.9516,
+        "auto_macro_f1": 0.6922,
+        "handed_acc_if_model": 0.5634
+      },
+      "range_extended": false,
+      "test": {
+        "threshold": 0.5948330768516635,
+        "auto_rate": 0.7582,
+        "auto_acc": 0.9497,
+        "auto_macro_f1": 0.6517,
+        "handed_acc_if_model": 0.5717
+      },
+      "test_all_auto_acc": 0.8583,
+      "train_sec": 209.0,
+      "note": "threshold = SVM margin(1등-2등), 검증셋 분위수에서 고름"
+    }
+  }
+}

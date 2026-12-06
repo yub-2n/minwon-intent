@@ -1,0 +1,46 @@
+{
+  "n": 306,
+  "per_label": 17,
+  "rows": [
+    {
+      "model": "roberta",
+      "n": 306,
+      "macro_f1": 0.6615,
+      "accuracy": 0.6732,
+      "invalid": 0,
+      "sec_per_item": null
+    },
+    {
+      "model": "keyword_rule",
+      "n": 306,
+      "macro_f1": 0.4449,
+      "accuracy": 0.3922,
+      "invalid": 0,
+      "sec_per_item": null
+    },
+    {
+      "model": "tfidf_svm",
+      "n": 306,
+      "macro_f1": 0.6611,
+      "accuracy": 0.6634,
+      "invalid": 0,
+      "sec_per_item": null
+    },
+    {
+      "model": "llm_zero",
+      "n": 306,
+      "macro_f1": 0.3687,
+      "accuracy": 0.3693,
+      "invalid": 11,
+      "sec_per_item": 0.336
+    },
+    {
+      "model": "llm_few",
+      "n": 306,
+      "macro_f1": 0.4387,
+      "accuracy": 0.4444,
+      "invalid": 7,
+      "sec_per_item": 2.864
+    }
+  ]
+}

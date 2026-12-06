@@ -1,0 +1,6 @@
+﻿model,n,macro_f1,accuracy,invalid,sec_per_item
+roberta,306,0.6615,0.6732,0,
+keyword_rule,306,0.4449,0.3922,0,
+tfidf_svm,306,0.6611,0.6634,0,
+llm_zero,306,0.3687,0.3693,11,0.336
+llm_few,306,0.4387,0.4444,7,2.864

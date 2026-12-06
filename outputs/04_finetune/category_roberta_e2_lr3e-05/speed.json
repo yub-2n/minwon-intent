@@ -1,0 +1,52 @@
+{
+  "run": "category_roberta_e2_lr3e-05",
+  "task": "category",
+  "machine": {
+    "gpu": "Tesla T4",
+    "cpu": "x86_64",
+    "cpu_threads": 1
+  },
+  "roberta": {
+    "params_m": 110.6,
+    "size_mb_fp32": 442.5,
+    "gpu_latency": {
+      "n": 200,
+      "median_ms": 8.2,
+      "p95_ms": 10.26
+    },
+    "gpu_throughput": {
+      "n": 10000,
+      "batch": 256,
+      "sec": 6.57,
+      "per_sec": 1521.2
+    },
+    "cpu_latency": {
+      "n": 200,
+      "median_ms": 123.6,
+      "p95_ms": 355.1
+    },
+    "cpu_throughput": {
+      "n": 2000,
+      "batch": 64,
+      "sec": 242.52,
+      "per_sec": 8.2
+    }
+  },
+  "tfidf_svm": {
+    "train_n": 200000,
+    "train_min": 4.3,
+    "cpu_latency": {
+      "n": 200,
+      "median_ms": 0.79,
+      "p95_ms": 0.99
+    },
+    "cpu_throughput": {
+      "n": 2000,
+      "batch": 256,
+      "sec": 0.22,
+      "per_sec": 9194.8
+    },
+    "size_mb": 18.4,
+    "vocab": 127813
+  }
+}

@@ -1,0 +1,29 @@
+# AI Hub 데이터: 재배포 금지라 저장소에 올리지 않는다
+data/
+*.zip
+
+# 학습 결과물 (용량 큼)
+checkpoints/
+*.pt
+*.bin
+*.safetensors
+wandb/
+
+# 비밀 값
+.env
+
+# 파이썬·노트북
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# 실행 로그 (로컬 경로가 찍힘)
+outputs/*_run.log
+
+# Claude 작업 메모 (이름·노션 링크가 들어 있어 로컬에만 둠)
+CLAUDE.md

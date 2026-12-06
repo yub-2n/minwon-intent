@@ -1,0 +1,38 @@
+{
+  "run": "category_roberta_e2_lr3e-05",
+  "task": "category",
+  "model": "klue/roberta-base",
+  "labels": 18,
+  "train_n": 640030,
+  "config": {
+    "max_len": 64,
+    "epochs": 2,
+    "batch": 64,
+    "lr": 3e-05,
+    "class_weight": false,
+    "train_sample": null,
+    "seed": 42
+  },
+  "train_minutes": 67.9,
+  "best_val": 0.6868332370843352,
+  "eval": {
+    "test": {
+      "n": 79802,
+      "macro_f1": 0.6841,
+      "accuracy": 0.804,
+      "weighted_f1": 0.7983
+    },
+    "test_unseen": {
+      "n": 66166,
+      "macro_f1": 0.6809,
+      "accuracy": 0.7684,
+      "weighted_f1": 0.7619
+    },
+    "official_val_leak": {
+      "n": 80010,
+      "macro_f1": 0.8348,
+      "accuracy": 0.8863,
+      "weighted_f1": 0.8825
+    }
+  }
+}
