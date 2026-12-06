@@ -1,0 +1,6 @@
+# 데모 실행용 (로컬 파이썬 3.9 기준으로 확인). torch는 2.x가 있으면 된다.
+torch>=2.1
+transformers==4.46.3
+fastapi==0.115.6
+uvicorn==0.32.1
+python-multipart==0.0.20
