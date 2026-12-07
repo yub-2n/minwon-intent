@@ -185,6 +185,36 @@ pre{margin:12px 0 0;background:var(--surface-2);border-radius:var(--r-md);paddin
 .tbl col.c1{width:auto}.tbl col.c2{width:92px}.tbl col.c3{width:64px}.tbl col.c4{width:104px}
 @media (max-width:560px){.tbl col.c3{width:52px}.tbl col.c4{width:44px}.tbl .badge .lbl{display:none}}
 
+/* rag */
+.rag{margin-top:16px}
+.rag-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.field{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);padding:0 12px;font-size:14px;min-width:0;width:200px;outline:none}
+.field:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px var(--accent-soft)}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.seg button{height:32px;padding:0 12px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:600;color:var(--ink-3)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.rag-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;margin-top:16px;align-items:start}
+@media (max-width:900px){.rag-grid{grid-template-columns:minmax(0,1fr)}}
+.refs{display:flex;flex-direction:column;gap:10px}
+.ref{border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;background:var(--surface)}
+.ref-h{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3);margin-bottom:4px}
+.ref-n{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:12px}
+.ref-t{font-weight:650;font-size:14px;margin:2px 0 4px}
+.ref-q{font-size:13px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ref details{margin-top:6px}
+.ref summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink);list-style:none}
+.ref summary::-webkit-details-marker{display:none}
+.ref .ans{margin-top:6px;font-size:13px;color:var(--ink-2);white-space:pre-wrap;background:var(--surface-2);border-radius:var(--r-md);padding:10px 12px;max-height:220px;overflow:auto}
+.draft{min-height:220px;border-radius:var(--r-lg);background:var(--surface-2);padding:16px 18px;font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:keep-all}
+.draft.placeholder{display:grid;place-items:center;color:var(--ink-3);font-size:14px;text-align:center}
+.draft .cite{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:6px;background:var(--accent-soft);color:var(--accent-ink);font-size:11.5px;font-weight:700;vertical-align:1px}
+.draft mark{background:var(--warn-soft);color:inherit;border-radius:4px;padding:0 2px}
+.caret{display:inline-block;width:8px;height:1.1em;vertical-align:-3px;background:var(--accent);border-radius:2px;animation:blink 1s steps(2) infinite;margin-left:2px}
+@keyframes blink{to{opacity:0}}
+.checks{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:13px;color:var(--ink-2)}
+.checks div{display:flex;gap:8px;align-items:flex-start}
+.checks i{flex:0 0 auto;font-style:normal;width:18px;text-align:center}
+
 footer{margin:56px 0 40px;color:var(--ink-3);font-size:12.5px;line-height:1.8;text-align:center}
 footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line-2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -223,7 +253,7 @@ footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--l
   <section class="hero">
     <span class="eyebrow"><span class="dot off" id="status-dot"></span><span id="status-text">모델 확인 중</span></span>
     <h1>민원을 읽고,<br><span class="grad">담당 분야를 바로 찾아요</span></h1>
-    <p class="sub">18개 분야 중 하나를 골라 드려요. 확신이 낮은 민원은 무리하지 않고 담당자에게 넘겨요.</p>
+    <p class="sub">18개 분야 중 하나를 골라 드려요. 확신이 낮은 민원은 무리하지 않고 담당자에게 넘겨요. 비슷한 과거 상담을 찾아 답변 초안도 써 드려요.</p>
   </section>
 
   <div class="grid">
@@ -294,6 +324,33 @@ footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--l
     </section>
   </div>
 
+  <section class="card rag" aria-labelledby="g-t">
+    <div class="card-h"><span class="card-t" id="g-t"><svg><use href="#i-layers"/></svg>비슷한 과거 상담 + 답변 초안</span><span class="hint" id="rag-status">준비 확인 중</span></div>
+    <div class="rag-ctl">
+      <label class="sr" for="org">민원을 받은 기관</label>
+      <input class="field" id="org" maxlength="50" placeholder="기관 (예: 서울특별시, 비워도 돼요)">
+      <div class="seg" role="group" aria-label="초안 쓰는 방식">
+        <button type="button" id="m-rag" aria-pressed="true">참고 상담 보고 쓰기</button>
+        <button type="button" id="m-norag" aria-pressed="false">참고 없이 쓰기</button>
+      </div>
+      <button class="btn secondary" id="find" type="button"><svg><use href="#i-text"/></svg><span>비슷한 상담 찾기</span></button>
+      <button class="btn" id="write" type="button"><svg><use href="#i-spark"/></svg><span>답변 초안 쓰기</span></button>
+    </div>
+    <p class="err" id="gerr" role="alert"></p>
+    <div class="rag-grid">
+      <div>
+        <div class="hint" style="margin-bottom:8px">공공기관이 예전에 실제로 답한 비슷한 상담 <span id="ref-time" class="num"></span></div>
+        <div class="refs" id="refs"><div class="ref"><div class="ref-q">위에 민원을 넣고 '비슷한 상담 찾기'를 누르세요. 분류하기를 누를 때도 같이 찾아요.</div></div></div>
+      </div>
+      <div>
+        <div class="hint" style="margin-bottom:8px;display:flex;justify-content:space-between"><span>담당자가 다듬어 보낼 답변 초안</span><span class="num" id="draft-time"></span></div>
+        <div class="draft placeholder" id="draft">초안은 한 건에 약 10~30초 걸려요 (맥에서 Qwen2.5-7B 4비트)</div>
+        <div class="checks" id="checks" hidden></div>
+        <p class="note">초안은 그대로 보내지 말고 담당자가 확인해야 해요. 평가해 보니 참고 상담을 보고 쓰면 실제 답변에 더 가까워지지만(50건 중 43건), 참고 상담의 부서 이름·법 조항을 이 민원에 맞는지 따지지 않고 가져오는 실수도 더 많았어요. <mark style="background:var(--warn-soft);border-radius:4px;padding:0 3px">노란색</mark>은 조항·전화번호·날짜·금액이라 꼭 확인할 부분이에요.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="card batch" aria-labelledby="b-t">
     <div class="card-h"><span class="card-t" id="b-t"><svg><use href="#i-layers"/></svg>여러 건 한 번에</span><span class="hint">CSV · 최대 1,000건</span></div>
     <label class="drop" id="drop" for="file">
@@ -324,7 +381,7 @@ footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--l
 
   <footer>
     klue/roberta-base를 민원 64만 문장으로 미세조정한 대분류 18개 분류기 · <a href="https://github.com/yub-2n/minwon-intent">코드와 결과</a><br>
-    한국지능정보사회진흥원(NIA) AI Hub "민원 업무 자동화 인공지능 언어 데이터"를 활용했어요. 화면의 예시 민원은 지어낸 문장이에요.
+    한국지능정보사회진흥원(NIA) AI Hub "민원 업무 자동화 인공지능 언어 데이터", "공공 민원 상담 LLM 사전학습 및 Instruction Tuning 데이터"를 활용했어요. 화면의 예시 민원은 지어낸 문장이에요.
   </footer>
 </main>
 
@@ -428,6 +485,7 @@ async function run() {
   try {
     last = await api("/api/classify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, explain: true }) });
     renderResult(performance.now() - t0);
+    if (ragReady && refsFor !== text) findRefs(text);
   } catch (e) { $("err").textContent = e.message; show(last ? "out" : "empty"); }
   finally { btn.removeAttribute("aria-busy"); btn.innerHTML = `<svg><use href="#i-spark"/></svg><span>분류하기</span>`; }
 }
@@ -517,6 +575,94 @@ $("dl").onclick = () => {
      q(r.top[1]?.label || ""), (r.top[1]?.prob ?? "").toString(), q(r.top[2]?.label || ""), (r.top[2]?.prob ?? "").toString()].join(",")));
   download("minwon_result.csv", lines.join("\n") + "\n");
 };
+
+/* rag: 비슷한 상담 + 답변 초안 */
+let ragReady = false, refs = null, refsFor = "", mode = "rag", writing = null;
+function setMode(m) { mode = m; $("m-rag").setAttribute("aria-pressed", m === "rag"); $("m-norag").setAttribute("aria-pressed", m === "norag"); }
+$("m-rag").onclick = () => setMode("rag"); $("m-norag").onclick = () => setMode("norag");
+
+function pollRag() {
+  api("/api/rag/info").then(i => {
+    if (!i.available) { $("rag-status").textContent = "상담 데이터가 없어 꺼져 있어요"; return; }
+    if (i.state === "ready") { ragReady = true; $("rag-status").textContent = `과거 상담 ${i.docs.toLocaleString()}건에서 찾아요 · 하이브리드 검색` + (i.draft_ready ? "" : " · 초안 기능 꺼짐"); return; }
+    if (i.state === "error") { $("rag-status").textContent = "불러오지 못했어요"; $("gerr").textContent = i.error; return; }
+    $("rag-status").textContent = "검색 준비 중 (처음 한 번 약 1분)"; setTimeout(pollRag, 3000);
+  }).catch(() => { $("rag-status").textContent = "서버에 연결하지 못했어요"; });
+}
+pollRag();
+
+function renderRefs(list, ms) {
+  $("ref-time").textContent = ms ? `· ${(ms / 1000).toFixed(1)}초` : "";
+  $("refs").innerHTML = list.map(c => `<div class="ref fade-in">
+    <div class="ref-h"><span class="ref-n">${c.no}</span><span>${esc(c.source)}</span>${c.date ? `<span class="num">${esc(c.date.slice(0, 4))}</span>` : ""}</div>
+    ${c.title ? `<div class="ref-t">${esc(c.title)}</div>` : ""}
+    <div class="ref-q">${esc(c.question)}</div>
+    <details><summary>실제 답변 보기${c.answer_cut ? " (앞부분)" : ""}</summary><div class="ans">${esc(c.answer)}${c.answer_cut ? " …" : ""}</div></details>
+  </div>`).join("");
+}
+
+async function findRefs(text) {
+  if (!ragReady) { $("gerr").textContent = "검색을 준비하는 중이에요. 잠시 뒤 다시 눌러 주세요"; return null; }
+  $("gerr").textContent = "";
+  const t0 = performance.now();
+  $("refs").innerHTML = '<div class="skel" style="height:96px;border-radius:16px"></div>'.repeat(3);
+  try {
+    const j = await api("/api/similar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, k: 3 }) });
+    refs = j.results; refsFor = text; renderRefs(refs, performance.now() - t0); return refs;
+  } catch (e) { $("gerr").textContent = e.message; $("refs").innerHTML = ""; return null; }
+}
+$("find").onclick = () => { const t = ta.value.trim(); if (!t) { $("gerr").textContent = "위에 민원 내용을 먼저 넣어 주세요"; return; } findRefs(t); };
+
+const SPEC = /(제\s?\d+\s?조(?:의\s?\d+)?(?:\s?제\s?\d+\s?항)?|\d{2,4}-\d{3,4}-\d{4}|\d{4}\s?[.년]\s?\d{1,2}\s?[.월](?:\s?\d{1,2}\s?일?)?|\d[\d,]*(?:\.\d+)?\s?(?:만\s?원|억\s?원|원|%|개월|일 이내))/g;
+function decorate(t) {
+  return esc(t).replace(SPEC, m => `<mark>${m}</mark>`).replace(/\[(\d)\]/g, '<span class="cite">$1</span>');
+}
+function renderChecks(t) {
+  const han = (t.match(/[一-鿿]/g) || []).length, cites = new Set((t.match(/\[(\d)\]/g) || [])).size;
+  const items = [];
+  if (han > 5) items.push(["⚠️", `한자·중국어가 ${han}자 섞였어요. 다시 쓰거나 고쳐야 해요(평가 때 100건 중 4건에서 생김)`]);
+  if (mode === "rag") items.push([cites ? "🔗" : "•", cites ? `참고 상담 ${cites}건을 근거로 표시했어요` : "근거 번호를 붙이지 않았어요(평가 때도 50건 중 3건만 붙임). 왼쪽 상담과 직접 비교해 주세요"]);
+  if (/▲/.test(t)) items.push(["⚠️", "참고 상담에서 가린 글자(▲)를 그대로 옮겼어요. 그 주변 부서·장소 이름은 참고 상담 것일 수 있어요"]);
+  if (/확인 필요/.test(t)) items.push(["📝", "'확인 필요'라고 적은 부분이 있어요. 담당 부서에 확인하세요"]);
+  const n = (t.match(SPEC) || []).length;
+  items.push(["🔎", n ? `조항·전화번호·날짜·금액 ${n}곳은 실제와 맞는지 꼭 확인하세요` : "조항·전화번호·날짜·금액은 없어요. 부서 이름이 나오면 실제 담당 부서인지 확인하세요"]);
+  $("checks").innerHTML = items.map(([i, s]) => `<div><i>${i}</i><span>${esc(s)}</span></div>`).join("");
+  $("checks").hidden = false;
+}
+
+async function writeDraft() {
+  const text = ta.value.trim();
+  if (!text) { $("gerr").textContent = "위에 민원 내용을 먼저 넣어 주세요"; return; }
+  if (writing) { writing.abort(); return; }
+  let ctx = [];
+  if (mode === "rag") { ctx = (refs && refsFor === text) ? refs : await findRefs(text); if (!ctx) return; }
+  const btn = $("write"), box = $("draft");
+  btn.innerHTML = `<span class="spin"></span><span>쓰는 중 · 멈추기</span>`;
+  box.className = "draft"; box.innerHTML = '<span class="hint">모델 불러오는 중…</span>'; $("checks").hidden = true; $("gerr").textContent = "";
+  writing = new AbortController();
+  const t0 = performance.now(); let out = "";
+  const tick = setInterval(() => $("draft-time").textContent = `${((performance.now() - t0) / 1000).toFixed(0)}초`, 500);
+  try {
+    const r = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" }, signal: writing.signal,
+      body: JSON.stringify({ text, source: $("org").value.trim(), context: ctx, mode }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.detail || "초안을 만들지 못했어요"); }
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      out += dec.decode(value, { stream: true });
+      box.innerHTML = decorate(out) + '<span class="caret"></span>';
+    }
+    box.innerHTML = decorate(out.trim()); renderChecks(out);
+  } catch (e) {
+    if (e.name === "AbortError") { box.innerHTML = decorate(out) + '<span class="hint"> (멈춤)</span>'; }
+    else { $("gerr").textContent = e.message; if (!out) { box.className = "draft placeholder"; box.textContent = "초안을 만들지 못했어요"; } }
+  } finally {
+    clearInterval(tick); $("draft-time").textContent = `${((performance.now() - t0) / 1000).toFixed(1)}초`;
+    writing = null; btn.innerHTML = `<svg><use href="#i-spark"/></svg><span>답변 초안 쓰기</span>`;
+  }
+}
+$("write").onclick = writeDraft;
+
 autosize();
 </script>
 </body>

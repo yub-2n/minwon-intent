@@ -10,11 +10,12 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.predictor import MODEL_DIR, Classifier, load_threshold, load_threshold_curve, summarize
+from app.rag import Retriever, stream_draft
 
 STATIC = Path(__file__).resolve().parent / "static"
 MAX_ROWS = 1000
@@ -22,6 +23,12 @@ MAX_ROWS = 1000
 app = FastAPI(title="민원 분야 자동 분류", description="AI Hub 민원 데이터로 미세조정한 klue/roberta-base 대분류 18개 분류기")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 _clf: Optional[Classifier] = None
+_rag = Retriever()
+
+
+@app.on_event("startup")
+def _warm_rag():
+    _rag.start()   # 비슷한 상담 찾기 준비(약 1분)를 뒤에서 미리 한다
 
 
 def clf() -> Classifier:
@@ -95,3 +102,55 @@ async def batch(file: UploadFile = File(...), threshold: Optional[float] = None)
         raise HTTPException(status_code=422, detail=f"한 번에 {MAX_ROWS}건까지 올릴 수 있어요 (지금 {len(texts)}건)")
     results = clf().classify_many(texts, threshold)
     return {"summary": summarize(results), "rows": [r.as_dict() for r in results]}
+
+
+# ---------- 2단계: 비슷한 상담 + 답변 초안 ----------
+class SimilarIn(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1000)
+    k: int = Field(3, ge=1, le=10)
+
+
+class DraftIn(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1000)
+    source: str = Field("", max_length=50, description="민원을 받은 기관 (비워도 됨)")
+    context: list = Field(default_factory=list, description="/api/similar 결과. 비우면 서버가 다시 찾는다")
+    mode: str = Field("rag", pattern="^(rag|norag)$")
+
+
+@app.get("/api/rag/info")
+def rag_info():
+    _rag.start()
+    return {"available": _rag.available(), **_rag.info()}
+
+
+def _need_rag():
+    if not _rag.available():
+        raise HTTPException(status_code=503, detail="상담 데이터가 없어요. data/rag/와 bge-m3 인덱스를 먼저 만들어 주세요(app/README.md)")
+    _rag.start()
+    if _rag.state == "loading":
+        raise HTTPException(status_code=503, detail="비슷한 상담 찾기를 준비하는 중이에요(처음 한 번 약 1분). 잠시 뒤 다시 눌러 주세요")
+    if _rag.state == "error":
+        raise HTTPException(status_code=500, detail=f"상담 찾기를 불러오지 못했어요: {_rag.error}")
+
+
+@app.post("/api/similar")
+def similar(body: SimilarIn):
+    _need_rag()
+    text = body.text.strip()
+    if not text:
+        raise HTTPException(status_code=422, detail="민원 내용을 입력해 주세요")
+    return {"results": _rag.search(text, body.k)}
+
+
+@app.post("/api/draft")
+def draft(body: DraftIn):
+    """답변 초안을 글자가 만들어지는 대로 보낸다(text/plain 스트림). 한 건 약 30초."""
+    text = body.text.strip()
+    if not text:
+        raise HTTPException(status_code=422, detail="민원 내용을 입력해 주세요")
+    ctx = body.context
+    if body.mode == "rag" and not ctx:
+        _need_rag()
+        ctx = _rag.search(text)
+    return StreamingResponse(stream_draft(text, body.source.strip(), ctx if body.mode == "rag" else [], body.mode),
+                             media_type="text/plain; charset=utf-8", headers={"X-Accel-Buffering": "no"})

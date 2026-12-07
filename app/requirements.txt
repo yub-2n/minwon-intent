@@ -4,3 +4,8 @@ transformers==4.46.3
 fastapi==0.115.6
 uvicorn==0.32.1
 python-multipart==0.0.20
+# 2단계 상담 찾기(선택)
+pandas
+pyarrow
+scipy
+kiwipiepy

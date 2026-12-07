@@ -2,8 +2,12 @@
 
 민원 문장을 넣으면 대분류 18개 중 담당 분야, 확신도, 자동 처리 여부(확신 0.96 이상), 근거 단어를 보여줍니다. CSV로 여러 건을 한 번에 분류할 수도 있습니다.
 
+2단계 기능으로 비슷한 과거 상담 3건을 찾고, 그걸 보고 답변 초안을 씁니다(초안은 담당자가 확인해서 다듬는 용도).
+
 - `predictor.py`: 모델 불러오기, 분류, 근거 단어(어절을 하나씩 지워 확률이 얼마나 떨어지는지), 여러 건 요약
 - `api.py`: FastAPI 서버 (`/api/classify`, `/api/batch`, `/api/info`)
+- `rag.py`: 비슷한 상담 찾기(BM25 + bge-m3 하이브리드, 서버가 켜질 때 뒤에서 약 40초 동안 준비)와 초안 프로세스 실행
+- `draft_mlx.py`: 초안 한 건을 만드는 별도 프로세스. 맥(애플 실리콘)에서 MLX로 `mlx-community/Qwen2.5-7B-Instruct-4bit`를 돌린다. 지시문은 평가 때(`src/rag_draft_local.py`)와 같다
 - `static/index.html`: 화면
 
 ## 실행
@@ -23,6 +27,20 @@ python3 -m venv .venv
 ```
 
 화면은 http://localhost:8000, API 문서는 http://localhost:8000/docs 입니다.
+
+## 비슷한 상담 + 답변 초안 켜기 (선택)
+
+없어도 분류 데모는 돌아갑니다. 켜려면:
+
+1. 2단계 데이터와 인덱스: AI Hub "공공 민원 상담 LLM 사전학습 및 Instruction Tuning 데이터"를 `data/`에 받고 `python src/rag_prepare.py` → `python src/rag_search.py`(bge-m3 조각 임베딩을 `data/rag/index/bgem3/`에 저장, 처음 약 51분).
+2. 초안용 파이썬 3.11 가상환경(애플 실리콘 맥):
+
+```bash
+python3.11 -m venv .venv-mlx
+.venv-mlx/bin/pip install mlx-lm pandas pyarrow
+```
+
+모델(약 4.3GB)은 처음 초안을 쓸 때 Hugging Face에서 받습니다. 서버 파이썬이 인텔(Rosetta)이어도 초안 프로세스는 arm64로 띄웁니다.
 
 ## API 예시
 
