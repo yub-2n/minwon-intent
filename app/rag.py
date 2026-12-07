@@ -27,12 +27,46 @@ sys.path.insert(0, str(ROOT / "src"))
 DATA = ROOT / "data" / "rag"
 MLX_PY = ROOT / ".venv-mlx" / "bin" / "python"
 WORKER = Path(__file__).resolve().parent / "draft_mlx.py"
+# 초안 서버 주소. 정해 두면 초안을 그 서버에 부탁한다(Docker 데모). 비우면 맥에서 .venv-mlx로 직접 만든다.
+DRAFT_URL = os.environ.get("DRAFT_URL", "").rstrip("/")
 TOP = 3
 Q_CHARS, A_CHARS = 400, 900     # 평가 때와 같음 (src/rag_draft_prepare.py)
 
 
+BM25_CACHE = DATA / "index" / "bm25_demo"
+
+
+def load_bm25(texts: list[str]):
+    """저장해 둔 BM25 색인이 있고 조각 내용이 같으면 읽고, 아니면 만들어서 저장한다."""
+    import hashlib
+
+    import scipy.sparse as sp
+    from rag_search import BM25, BM25_B, BM25_K1, KEEP_TAGS
+    key = hashlib.md5(json.dumps([texts, BM25_K1, BM25_B, KEEP_TAGS], ensure_ascii=False).encode("utf-8")).hexdigest()
+    meta_p, w_p = BM25_CACHE / "meta.json", BM25_CACHE / "w.npz"
+    if meta_p.exists() and w_p.exists():
+        meta = json.loads(meta_p.read_text(encoding="utf-8"))
+        if meta.get("key") == key:
+            from kiwipiepy import Kiwi
+            bm = BM25.__new__(BM25)                       # 형태소 분석은 건너뛰고 저장한 값을 채운다
+            bm.kiwi, bm.vocab, bm.w = Kiwi(), meta["vocab"], sp.load_npz(w_p)
+            return bm
+    bm = BM25(texts)
+    try:                                                  # Docker처럼 읽기 전용으로 연결된 경우엔 저장 못 해도 괜찮다
+        BM25_CACHE.mkdir(parents=True, exist_ok=True)
+        sp.save_npz(w_p, bm.w)
+        meta_p.write_text(json.dumps({"key": key, "chunks": len(texts), "vocab": bm.vocab}, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+    return bm
+
+
 class Retriever:
-    """처음 한 번 불러오는 데 약 1분(BM25 색인 + bge-m3). 서버가 켜질 때 뒤에서 미리 불러 둔다."""
+    """서버가 켜질 때 뒤에서 미리 불러 둔다. 오래 걸리는 두 가지를 동시에 한다.
+    - BM25 색인: 조각 23,207개를 kiwi로 형태소 분석(맥 약 26초). 한 번 만들면 data/rag/index/bm25_demo/에
+      저장해 두고 다음부터는 1초 안에 읽는다(조각 내용이 바뀌면 지문이 달라져 다시 만든다).
+    - bge-m3 불러오기: 2.2GB 모델(맥 약 13초). Docker에서는 처음 한 번 Hugging Face에서 받는다.
+    """
 
     def __init__(self):
         self.state = "idle"          # idle → loading → ready / error
@@ -61,8 +95,14 @@ class Retriever:
             self.consults = consults
             self.chunk_doc = chunks.doc.to_numpy()[keep]
             self.emb = emb[keep]
-            self.bm25 = BM25(chunks.text[keep].tolist())
-            self.embedder = Embedder("bgem3")
+            box = {}
+            th = threading.Thread(target=lambda: box.setdefault("emb", Embedder("bgem3")), daemon=True)
+            th.start()                                    # bge-m3 불러오기와 BM25 준비를 동시에
+            self.bm25 = load_bm25(chunks.text[keep].tolist())
+            th.join()
+            if "emb" not in box:
+                raise RuntimeError("bge-m3를 불러오지 못했어요")
+            self.embedder = box["emb"]
             self.n_docs = int((consults.kind == "qa").sum())
             self.load_s = round(time.time() - t0, 1)
             self.state = "ready"
@@ -71,7 +111,7 @@ class Retriever:
 
     def info(self) -> dict:
         return {"state": self.state, "error": self.error, "load_s": self.load_s,
-                "docs": getattr(self, "n_docs", None), "draft_ready": MLX_PY.exists()}
+                "docs": getattr(self, "n_docs", None), **draft_status()}
 
     def search(self, text: str, k: int = TOP) -> list[dict]:
         from rag_search import doc_ranking, rrf
@@ -90,13 +130,55 @@ class Retriever:
         return out
 
 
+def draft_status() -> dict:
+    """초안을 지금 쓸 수 있는지. 서버 방식이면 서버가 살아 있는지 물어본다."""
+    if DRAFT_URL:
+        import urllib.request
+        try:
+            with urllib.request.urlopen(DRAFT_URL + "/health", timeout=1.5) as r:
+                ok = json.load(r).get("ok", False)
+        except (OSError, ValueError):
+            ok = False
+        return {"draft_ready": bool(ok), "draft_via": "server",
+                "draft_hint": "" if ok else "맥에서 초안 서버를 켜 주세요: .venv-mlx/bin/python app/draft_mlx.py --serve"}
+    ok = MLX_PY.exists()
+    return {"draft_ready": ok, "draft_via": "local",
+            "draft_hint": "" if ok else "초안은 애플 실리콘 맥에서 MLX로 돌려요(app/README.md)"}
+
+
+def _stream_from_server(payload: dict):
+    import urllib.request
+    req = urllib.request.Request(DRAFT_URL + "/draft", data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        resp = urllib.request.urlopen(req, timeout=300)
+    except OSError:
+        yield "[초안 서버에 연결하지 못했어요. 맥에서 .venv-mlx/bin/python app/draft_mlx.py --serve 를 켜 주세요]"
+        return
+    dec = codecs.getincrementaldecoder("utf-8")()
+    with resp:
+        while True:
+            b = resp.read1(256)
+            if not b:
+                break
+            s = dec.decode(b)
+            if s:
+                yield s
+    tail = dec.decode(b"", final=True)
+    if tail:
+        yield tail
+
+
 def stream_draft(text: str, source: str, context: list[dict], mode: str = "rag"):
-    """초안 글자를 만들어지는 대로 내보낸다(제너레이터). 별도 프로세스라 서버 메모리와 분리된다."""
+    """초안 글자를 만들어지는 대로 내보낸다(제너레이터). 서버 방식이거나, 맥에서 별도 프로세스로 만든다."""
+    payload = {"mode": mode, "source": source or "미상", "title": "", "question": text,
+               "context": [{k: c[k] for k in ("no", "source", "title", "question", "answer")} for c in context]}
+    if DRAFT_URL:
+        yield from _stream_from_server(payload)
+        return
     if not MLX_PY.exists():
         yield "[초안 기능이 꺼져 있어요: .venv-mlx(파이썬 3.11 + mlx-lm)가 없습니다. app/README.md를 보세요]"
         return
-    payload = {"mode": mode, "source": source or "미상", "title": "", "question": text,
-               "context": [{k: c[k] for k in ("no", "source", "title", "question", "answer")} for c in context]}
     # 서버 파이썬(.venv)이 인텔(x86_64, Rosetta)이라 그냥 띄우면 자식도 인텔로 떠서 MLX가 안 된다 → arm64로 띄운다
     p = subprocess.Popen(["arch", "-arm64", str(MLX_PY), str(WORKER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          stderr=subprocess.DEVNULL, cwd=ROOT, env={**os.environ, "TOKENIZERS_PARALLELISM": "false", "PYTHONIOENCODING": "utf-8"})

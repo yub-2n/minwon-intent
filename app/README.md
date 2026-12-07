@@ -45,14 +45,18 @@ python3.11 -m venv .venv-mlx
 ## Docker로 실행
 
 ```bash
-docker compose up --build
+# (선택) 답변 초안까지 쓰려면 맥에서 초안 서버를 먼저 켠다. 모델을 한 번만 불러 두고 기다린다.
+.venv-mlx/bin/python app/draft_mlx.py --serve      # http://127.0.0.1:8081
+
+docker compose up --build                          # 8000번이 차 있으면: PORT=8010 docker compose up --build
 ```
 
 - http://localhost:8000. 처음 빌드는 약 2.5분, 이미지 456MB(압축).
 - `models/`와 `data/rag/`를 읽기 전용으로 연결한다(이미지에는 코드와 `outputs/05_handoff/` 숫자만). 둘 중 없는 쪽 기능만 꺼진다.
+- **답변 초안**: Docker 상자 안에서는 애플 GPU를 못 써서 MLX가 안 돈다. 그래서 상자 안 데모는 `DRAFT_URL`(기본 `http://host.docker.internal:8081`)로 맥의 초안 서버에 초안을 부탁한다. 초안 서버가 꺼져 있으면 초안 버튼만 꺼지고, 나중에 켜면 10초 안에 다시 켜진다.
+- 상담 찾기 BM25 색인은 맥에서 한 번 돌리면 `data/rag/index/bm25_demo/`에 저장되고, 상자는 그걸 읽는다(준비 약 13초). 없으면 상자 안에서 새로 만든다(약 3분).
 - 토크나이저·bge-m3는 처음 실행 때 받아서 `hf-cache` 볼륨에 둔다.
-- 상담 찾기까지 켜면 메모리 약 2.6GB를 쓰므로 Docker에 4~6GB를 준다. 맥에서 Docker Desktop 대신 colima를 쓰면 `colima start --cpu 4 --memory 6`.
-- 답변 초안은 맥 전용 MLX라 컨테이너에서는 꺼지고, 화면의 초안 버튼도 꺼진다.
+- 메모리는 상자 약 2.5GB + 맥 초안 서버 약 4.5GB. Docker에 4~6GB를 준다. 맥에서 Docker Desktop 대신 colima를 쓰면 `colima start --cpu 4 --memory 6`.
 
 ## API 예시
 
