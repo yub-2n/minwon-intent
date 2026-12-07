@@ -42,6 +42,18 @@ python3.11 -m venv .venv-mlx
 
 모델(약 4.3GB)은 처음 초안을 쓸 때 Hugging Face에서 받습니다. 서버 파이썬이 인텔(Rosetta)이어도 초안 프로세스는 arm64로 띄웁니다.
 
+## Docker로 실행
+
+```bash
+docker compose up --build
+```
+
+- http://localhost:8000. 처음 빌드는 약 2.5분, 이미지 456MB(압축).
+- `models/`와 `data/rag/`를 읽기 전용으로 연결한다(이미지에는 코드와 `outputs/05_handoff/` 숫자만). 둘 중 없는 쪽 기능만 꺼진다.
+- 토크나이저·bge-m3는 처음 실행 때 받아서 `hf-cache` 볼륨에 둔다.
+- 상담 찾기까지 켜면 메모리 약 2.6GB를 쓰므로 Docker에 4~6GB를 준다. 맥에서 Docker Desktop 대신 colima를 쓰면 `colima start --cpu 4 --memory 6`.
+- 답변 초안은 맥 전용 MLX라 컨테이너에서는 꺼지고, 화면의 초안 버튼도 꺼진다.
+
 ## API 예시
 
 ```bash

@@ -1,0 +1,16 @@
+# 이미지에 넣지 않는 것: AI Hub 데이터·모델(재배포 금지), 가상환경, 로컬 메모
+data/
+models/
+*.zip
+*.safetensors
+.venv/
+.venv-mlx/
+venv/
+.git/
+.claude/
+CLAUDE.md
+notebooks/
+docs/
+outputs/*_run.log
+**/__pycache__/
+**/.DS_Store
