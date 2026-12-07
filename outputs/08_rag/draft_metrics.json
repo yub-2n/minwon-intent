@@ -1,0 +1,123 @@
+{
+  "norag": {
+    "n": 50,
+    "sim_gold_mean": 0.7554,
+    "word_f1_mean": 0.2616,
+    "has_cite": 0,
+    "bad_cite": 0,
+    "check_needed": 12,
+    "specific_total": 32,
+    "unsupported_total": 9,
+    "drafts_with_unsupported": 6,
+    "unsupported_but_in_gold": 0,
+    "chars_median": 375,
+    "truncated": 1,
+    "sec_per_item": 11.21
+  },
+  "rag": {
+    "n": 50,
+    "sim_gold_mean": 0.7993,
+    "word_f1_mean": 0.3713,
+    "has_cite": 3,
+    "bad_cite": 0,
+    "check_needed": 0,
+    "specific_total": 74,
+    "unsupported_total": 7,
+    "drafts_with_unsupported": 6,
+    "unsupported_but_in_gold": 1,
+    "chars_median": 535,
+    "truncated": 3,
+    "sec_per_item": 27.4
+  },
+  "rag_minus_norag_sim_gold": {
+    "mean": 0.0439,
+    "ci95": [
+      0.0263,
+      0.0633
+    ],
+    "rag_better": 35,
+    "norag_better": 15
+  },
+  "rag_minus_norag_word_f1": {
+    "mean": 0.1096,
+    "ci95": [
+      0.0836,
+      0.137
+    ],
+    "rag_better": 43,
+    "norag_better": 7
+  },
+  "human_review": {
+    "judged": 50,
+    "norag": {
+      "정확성": {
+        "맞음": 3,
+        "일부": 27,
+        "틀림": 20
+      },
+      "지어냄_있음": 22
+    },
+    "rag": {
+      "정확성": {
+        "맞음": 8,
+        "일부": 31,
+        "틀림": 11
+      },
+      "지어냄_있음": 36
+    },
+    "더나은것": {
+      "rag": 24,
+      "norag": 14,
+      "비슷": 12,
+      "?": 0
+    }
+  },
+  "person_check": {
+    "n": 10,
+    "sampling": "1차 판정 50건 중 무작위 10건(seed 42)",
+    "agree_fabrication": "18/20",
+    "agree_accuracy": "11/20",
+    "accuracy_off_by_two": 0,
+    "person_stricter": 6,
+    "agent_stricter": 3,
+    "agree_better": "4/10",
+    "person": {
+      "norag": {
+        "맞음": 2,
+        "일부": 2,
+        "틀림": 6,
+        "지어냄_있음": 4
+      },
+      "rag": {
+        "맞음": 3,
+        "일부": 4,
+        "틀림": 3,
+        "지어냄_있음": 6
+      },
+      "더나은것": {
+        "rag": 6,
+        "norag": 1,
+        "비슷": 3
+      }
+    },
+    "agent_same_rows": {
+      "norag": {
+        "맞음": 1,
+        "일부": 5,
+        "틀림": 4,
+        "지어냄_있음": 5
+      },
+      "rag": {
+        "맞음": 3,
+        "일부": 6,
+        "틀림": 1,
+        "지어냄_있음": 5
+      },
+      "더나은것": {
+        "rag": 5,
+        "norag": 2,
+        "비슷": 3
+      }
+    }
+  }
+}

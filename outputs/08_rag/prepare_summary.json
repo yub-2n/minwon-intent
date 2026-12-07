@@ -1,0 +1,56 @@
+{
+  "dataset": "AI Hub 공공 민원 상담 LLM 사전학습 및 Instruction Tuning 데이터 (dataSetSn=71852)",
+  "consults": {
+    "train": 8085,
+    "val": 1047
+  },
+  "consults_by_kind": {
+    "train/call": 841,
+    "train/other": 3,
+    "train/qa": 7241,
+    "val/call": 105,
+    "val/other": 1,
+    "val/qa": 941
+  },
+  "consults_by_org": {
+    "train/국립아시아문화전당": 841,
+    "train/중앙행정기관": 3964,
+    "train/지방행정기관": 3280,
+    "val/국립아시아문화전당": 105,
+    "val/중앙행정기관": 520,
+    "val/지방행정기관": 422
+  },
+  "top_sources_train": {
+    "국토교통부": 1870,
+    "서울시": 1435,
+    "고용노동부": 1080,
+    "중소벤처기업부": 1014,
+    "국립아시아문화전당": 841,
+    "성남시": 798,
+    "제주특별자치도": 429,
+    "천안시": 146,
+    "부천시": 119,
+    "화성시": 106
+  },
+  "content_len_median": 990,
+  "content_len_p90": 1775,
+  "qa_items": {
+    "train": 26037,
+    "val": 3066
+  },
+  "qa_by_type": {
+    "train/예/아니요형": 9713,
+    "train/의문사형": 16324,
+    "val/예/아니요형": 1130,
+    "val/의문사형": 1936
+  },
+  "qa_consults_covered": {
+    "train": 8085,
+    "val": 1047
+  },
+  "checks": {
+    "train_val_same_source_id": 0,
+    "val_content_in_train": 0,
+    "qa_without_consult": 0
+  }
+}

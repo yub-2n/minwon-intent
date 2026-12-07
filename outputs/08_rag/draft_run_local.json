@@ -1,0 +1,21 @@
+{
+  "backend": "mlx",
+  "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+  "max_new_tokens": 600,
+  "repetition_penalty": 1.05,
+  "sampling": "greedy (temp 0)",
+  "machine": "arm64",
+  "load_s": 3.1,
+  "norag": {
+    "n": 50,
+    "sec_mean": 11.21,
+    "truncated": 1,
+    "prompt_tokens_median_this_run": 430
+  },
+  "rag": {
+    "n": 50,
+    "sec_mean": 27.4,
+    "truncated": 3,
+    "prompt_tokens_median_this_run": 2462
+  }
+}

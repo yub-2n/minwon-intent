@@ -1,0 +1,18 @@
+{
+  "n_eval": 50,
+  "seed": 42,
+  "pool": "val 서면 민원(kind=qa)",
+  "pool_size": 941,
+  "retrieval": "hybrid (BM25 + bge-m3, RRF), train 상담만",
+  "top": 3,
+  "context_chars": {
+    "question": 400,
+    "answer": 900
+  },
+  "eval_by_org": {
+    "중앙행정기관": 27,
+    "지방행정기관": 23
+  },
+  "top1_same_source": 0.56,
+  "any_same_source": 0.7
+}
