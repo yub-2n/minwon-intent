@@ -215,6 +215,9 @@ pre{margin:12px 0 0;background:var(--surface-2);border-radius:var(--r-md);paddin
 .checks div{display:flex;gap:8px;align-items:flex-start}
 .checks i{flex:0 0 auto;font-style:normal;width:18px;text-align:center}
 
+/* ?blur : 화면 녹화용. 참고 상담 본문(AI Hub 데이터)을 흐리게 */
+.blur .ref-t,.blur .ref-q,.blur .ans{filter:blur(4.5px);user-select:none}
+
 footer{margin:56px 0 40px;color:var(--ink-3);font-size:12.5px;line-height:1.8;text-align:center}
 footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line-2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -577,6 +580,7 @@ $("dl").onclick = () => {
 };
 
 /* rag: 비슷한 상담 + 답변 초안 */
+if (new URLSearchParams(location.search).has("blur")) document.body.classList.add("blur");
 let ragReady = false, refs = null, refsFor = "", mode = "rag", writing = null;
 function setMode(m) { mode = m; $("m-rag").setAttribute("aria-pressed", m === "rag"); $("m-norag").setAttribute("aria-pressed", m === "norag"); }
 $("m-rag").onclick = () => setMode("rag"); $("m-norag").onclick = () => setMode("norag");
@@ -584,7 +588,9 @@ $("m-rag").onclick = () => setMode("rag"); $("m-norag").onclick = () => setMode(
 function pollRag() {
   api("/api/rag/info").then(i => {
     if (!i.available) { $("rag-status").textContent = "상담 데이터가 없어 꺼져 있어요"; return; }
-    if (i.state === "ready") { ragReady = true; $("rag-status").textContent = `과거 상담 ${i.docs.toLocaleString()}건에서 찾아요 · 하이브리드 검색` + (i.draft_ready ? "" : " · 초안 기능 꺼짐"); return; }
+    if (i.state === "ready") { ragReady = true; $("rag-status").textContent = `과거 상담 ${i.docs.toLocaleString()}건에서 찾아요 · 하이브리드 검색` + (i.draft_ready ? "" : " · 초안 기능 꺼짐");
+      if (!i.draft_ready) { $("write").disabled = true; $("write").style.opacity = .5; $("write").title = "초안은 맥(MLX)에서만 켜져요"; $("draft").textContent = "이 환경에서는 초안 기능이 꺼져 있어요. 초안은 애플 실리콘 맥에서 MLX로 돌려요(app/README.md)"; }
+      return; }
     if (i.state === "error") { $("rag-status").textContent = "불러오지 못했어요"; $("gerr").textContent = i.error; return; }
     $("rag-status").textContent = "검색 준비 중 (처음 한 번 약 1분)"; setTimeout(pollRag, 3000);
   }).catch(() => { $("rag-status").textContent = "서버에 연결하지 못했어요"; });
