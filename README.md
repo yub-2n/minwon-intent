@@ -78,7 +78,7 @@ AI Hub [민원 업무 자동화 인공지능 언어 데이터](https://aihub.or.
 
 ## 4. 학습 없이 물어본 LLM과 비교
 
-`Qwen2.5-7B-Instruct`(4비트)를 Colab에서 돌려 분야 목록만 주거나(zero-shot) 분야마다 예시 2개를 보여주고(few-shot) 고르게 했다. 데이터는 Colab 밖으로 나가지 않는다. 라벨마다 17개씩 뽑은 **같은 306개**로 모두 채점했다(`notebooks/02_llm_compare.ipynb`, `src/llm_compare.py`).
+`Qwen2.5-7B-Instruct`(4비트, bitsandbytes)를 Colab T4에서 돌려 분야 목록만 주거나(zero-shot) 분야마다 예시 2개를 보여주고(few-shot) 고르게 했다. 데이터는 Colab 밖으로 나가지 않는다. 라벨마다 17개씩 뽑은 **같은 306개**로 모두 채점했다(`notebooks/02_llm_compare.ipynb`, `src/llm_compare.py`).
 
 | 모델 | Macro-F1 | 형식 오류 | 한 건 시간 (T4) |
 | --- | --- | --- | --- |
@@ -137,7 +137,7 @@ val 서면 민원 50건(무작위, seed 42)에 민원인 질문만 주고 초안
 
 - **LLM 혼자 (norag)**: 참고 자료 없이 쓴다.
 - **RAG**: train 상담에서 하이브리드로 찾은 3건을 보고 쓰고, 근거 상담 번호를 [1]처럼 붙인다.
-- 두 방식 모두 "확실하지 않은 법 조항·금액·전화번호·부서 이름은 지어내지 말고, 근거가 부족하면 '담당 부서 확인 필요'라고 쓰기" 규칙을 똑같이 넣었다. 모델은 1단계 LLM 비교와 같은 Qwen2.5-7B-Instruct 4비트다(sampling 없음). Colab 무료 GPU를 받지 못해 맥(M1 Pro)에서 MLX로 생성했다. 한 건에 norag 11초, RAG 27초가 걸렸다.
+- 두 방식 모두 "확실하지 않은 법 조항·금액·전화번호·부서 이름은 지어내지 말고, 근거가 부족하면 '담당 부서 확인 필요'라고 쓰기" 규칙을 똑같이 넣었다. 모델은 1단계 LLM 비교와 같은 Qwen2.5-7B-Instruct이고 sampling 없이 생성했다. 다만 Colab 무료 GPU를 받지 못해 맥(M1 Pro)에서 **MLX 4비트**(`mlx-community/Qwen2.5-7B-Instruct-4bit`)로 돌렸다. 1단계 분류 비교는 Colab의 bitsandbytes 4비트라 4비트로 줄이는 방식이 다르다. 한 건에 norag 11초, RAG 27초가 걸렸다.
 
 **자동 채점** (실제 공무원 답변과 비교)
 
