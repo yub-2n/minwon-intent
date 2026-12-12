@@ -37,7 +37,7 @@ def clf() -> Classifier:
         try:
             _clf = Classifier()
         except FileNotFoundError:
-            raise HTTPException(status_code=503, detail="모델 파일이 아직 없어요. models/category/에 config.json과 model.safetensors를 넣어 주세요")
+            raise HTTPException(status_code=503, detail="모델 파일이 아직 없습니다. models/category/에 config.json과 model.safetensors를 넣어 주세요")
     return _clf
 
 
@@ -82,7 +82,7 @@ def _read_texts(raw: bytes) -> list[str]:
         except UnicodeDecodeError:
             continue
     else:
-        raise HTTPException(status_code=422, detail="CSV를 읽을 수 없어요. UTF-8이나 CP949로 저장해 주세요")
+        raise HTTPException(status_code=422, detail="CSV를 읽을 수 없습니다. UTF-8이나 CP949로 저장해 주세요")
     rows = list(csv.reader(io.StringIO(s)))
     if not rows:
         return []
@@ -97,9 +97,9 @@ def _read_texts(raw: bytes) -> list[str]:
 async def batch(file: UploadFile = File(...), threshold: Optional[float] = None):
     texts = _read_texts(await file.read())
     if not texts:
-        raise HTTPException(status_code=422, detail="민원 문장이 없어요. 첫 줄에 text 열 이름을 넣거나 한 줄에 한 건씩 적어 주세요")
+        raise HTTPException(status_code=422, detail="민원 문장이 없습니다. 첫 줄에 text 열 이름을 넣거나 한 줄에 한 건씩 적어 주세요")
     if len(texts) > MAX_ROWS:
-        raise HTTPException(status_code=422, detail=f"한 번에 {MAX_ROWS}건까지 올릴 수 있어요 (지금 {len(texts)}건)")
+        raise HTTPException(status_code=422, detail=f"한 번에 {MAX_ROWS}건까지 올릴 수 있습니다 (지금 {len(texts)}건)")
     results = clf().classify_many(texts, threshold)
     return {"summary": summarize(results), "rows": [r.as_dict() for r in results]}
 
@@ -125,12 +125,12 @@ def rag_info():
 
 def _need_rag():
     if not _rag.available():
-        raise HTTPException(status_code=503, detail="상담 데이터가 없어요. data/rag/와 bge-m3 인덱스를 먼저 만들어 주세요(app/README.md)")
+        raise HTTPException(status_code=503, detail="상담 데이터가 없습니다. data/rag/와 bge-m3 인덱스를 먼저 만들어 주세요(app/README.md)")
     _rag.start()
     if _rag.state == "loading":
-        raise HTTPException(status_code=503, detail="비슷한 상담 찾기를 준비하는 중이에요(처음 한 번 약 1분). 잠시 뒤 다시 눌러 주세요")
+        raise HTTPException(status_code=503, detail="비슷한 상담 찾기를 준비하는 중입니다(처음 한 번 약 1분). 잠시 뒤 다시 눌러 주세요")
     if _rag.state == "error":
-        raise HTTPException(status_code=500, detail=f"상담 찾기를 불러오지 못했어요: {_rag.error}")
+        raise HTTPException(status_code=500, detail=f"상담 찾기를 불러오지 못했습니다: {_rag.error}")
 
 
 @app.post("/api/similar")

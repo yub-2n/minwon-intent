@@ -81,11 +81,11 @@ def serve(host: str, port: int) -> None:
                 return self._json(404, {"detail": "없는 주소"})
             n = int(self.headers.get("Content-Length") or 0)
             if not 0 < n <= MAX_BODY:
-                return self._json(413, {"detail": "요청이 비었거나 너무 커요"})
+                return self._json(413, {"detail": "요청이 비었거나 너무 큽니다"})
             try:
                 req = json.loads(self.rfile.read(n))
                 if not str(req.get("question", "")).strip():
-                    raise ValueError("question이 비었어요")
+                    raise ValueError("question이 비었습니다")
             except (ValueError, KeyError) as e:
                 return self._json(422, {"detail": str(e)})
             self.send_response(200)

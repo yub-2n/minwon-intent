@@ -101,7 +101,7 @@ class Retriever:
             self.bm25 = load_bm25(chunks.text[keep].tolist())
             th.join()
             if "emb" not in box:
-                raise RuntimeError("bge-m3를 불러오지 못했어요")
+                raise RuntimeError("bge-m3를 불러오지 못했습니다")
             self.embedder = box["emb"]
             self.n_docs = int((consults.kind == "qa").sum())
             self.load_s = round(time.time() - t0, 1)
@@ -143,7 +143,7 @@ def draft_status() -> dict:
                 "draft_hint": "" if ok else "맥에서 초안 서버를 켜 주세요: .venv-mlx/bin/python app/draft_mlx.py --serve"}
     ok = MLX_PY.exists()
     return {"draft_ready": ok, "draft_via": "local",
-            "draft_hint": "" if ok else "초안은 애플 실리콘 맥에서 MLX로 돌려요(app/README.md)"}
+            "draft_hint": "" if ok else "초안은 애플 실리콘 맥에서 MLX로 돌립니다(app/README.md)"}
 
 
 def _stream_from_server(payload: dict):
@@ -153,7 +153,7 @@ def _stream_from_server(payload: dict):
     try:
         resp = urllib.request.urlopen(req, timeout=300)
     except OSError:
-        yield "[초안 서버에 연결하지 못했어요. 맥에서 .venv-mlx/bin/python app/draft_mlx.py --serve 를 켜 주세요]"
+        yield "[초안 서버에 연결하지 못했습니다. 맥에서 .venv-mlx/bin/python app/draft_mlx.py --serve 를 켜 주세요]"
         return
     dec = codecs.getincrementaldecoder("utf-8")()
     with resp:
@@ -177,7 +177,7 @@ def stream_draft(text: str, source: str, context: list[dict], mode: str = "rag")
         yield from _stream_from_server(payload)
         return
     if not MLX_PY.exists():
-        yield "[초안 기능이 꺼져 있어요: .venv-mlx(파이썬 3.11 + mlx-lm)가 없습니다. app/README.md를 보세요]"
+        yield "[초안 기능이 꺼져 있습니다: .venv-mlx(파이썬 3.11 + mlx-lm)가 없습니다. app/README.md를 보세요]"
         return
     # 서버 파이썬(.venv)이 인텔(x86_64, Rosetta)이라 그냥 띄우면 자식도 인텔로 떠서 MLX가 안 된다 → arm64로 띄운다
     p = subprocess.Popen(["arch", "-arm64", str(MLX_PY), str(WORKER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,

@@ -3,272 +3,261 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>민원 분류기 — 담당 분야를 바로 찾아요</title>
+<title>민원 분류·답변 도우미</title>
 <meta name="description" content="민원 문장을 읽고 18개 담당 분야 중 하나를 고르는 한국어 AI. 확신이 낮은 민원은 담당자에게 넘깁니다.">
-<meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5bf0'/%3E%3Cpath d='M9 11h14M9 16h9M9 21h6' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23256ef4'/%3E%3Cpath d='M9 11h14M9 16h9M9 21h6' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script>
   try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <style>
 :root{
-  --bg:#f7f7f8; --bg-glow:rgba(91,91,240,.10);
-  --surface:#ffffff; --surface-2:#f2f2f5; --surface-3:#e9e9ee;
-  --ink:#0f0f14; --ink-2:#4a4a57; --ink-3:#8a8a99; --line:rgba(15,15,30,.08); --line-2:rgba(15,15,30,.14);
-  --accent:#5b5bf0; --accent-2:#4646d8; --accent-soft:rgba(91,91,240,.10); --accent-ink:#3d3dc4;
-  --ok:#0a9f6b; --ok-soft:rgba(10,159,107,.11); --warn:#c27c0e; --warn-soft:rgba(232,153,26,.14); --err:#e5484d;
-  --shadow:0 1px 2px rgba(15,15,30,.04),0 8px 28px -12px rgba(15,15,30,.12);
-  --r-xl:24px; --r-lg:16px; --r-md:12px;
+  --bg:#f4f5f6; --surface:#ffffff; --surface-2:#eef2f7; --surface-3:#dfe3e8;
+  --ink:#1e2124; --ink-2:#464c53; --ink-3:#6d7882; --line:#dfe3e8; --line-2:#b1b8be;
+  --accent:#256ef4; --accent-2:#0b50d0; --accent-soft:#ecf2fe; --accent-ink:#0b50d0; --on-accent:#fff; --navy:#063a74;
+  --ok:#228738; --ok-soft:#eaf6ec; --warn:#9e6a00; --warn-soft:#fff3db; --err:#de3412;
+  --r-xl:8px; --r-lg:6px; --r-md:4px;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#0b0b0f; --bg-glow:rgba(110,110,255,.16);
-  --surface:#141419; --surface-2:#1b1b22; --surface-3:#25252e;
-  --ink:#f3f3f7; --ink-2:#b5b5c3; --ink-3:#7a7a8a; --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.13);
-  --accent:#7c7cff; --accent-2:#9494ff; --accent-soft:rgba(124,124,255,.14); --accent-ink:#a9a9ff;
-  --ok:#3dd39a; --ok-soft:rgba(61,211,154,.12); --warn:#f5b13d; --warn-soft:rgba(245,177,61,.13); --err:#ff6b70;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -14px rgba(0,0,0,.6);
+  --bg:#131416; --surface:#1e2124; --surface-2:#26292d; --surface-3:#33363d;
+  --ink:#f0f2f4; --ink-2:#c6ccd2; --ink-3:#98a1aa; --line:#33363d; --line-2:#58616a;
+  --accent:#6b9ef8; --accent-2:#8fb5fa; --accent-soft:#1b2a44; --accent-ink:#8fb5fa; --on-accent:#131416; --navy:#8fb5fa;
+  --ok:#5cc172; --ok-soft:#1c2e21; --warn:#f0b44c; --warn-soft:#33291a; --err:#ff7a5c;
   color-scheme:dark;
 }}
 :root[data-theme=dark]{
-  --bg:#0b0b0f; --bg-glow:rgba(110,110,255,.16);
-  --surface:#141419; --surface-2:#1b1b22; --surface-3:#25252e;
-  --ink:#f3f3f7; --ink-2:#b5b5c3; --ink-3:#7a7a8a; --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.13);
-  --accent:#7c7cff; --accent-2:#9494ff; --accent-soft:rgba(124,124,255,.14); --accent-ink:#a9a9ff;
-  --ok:#3dd39a; --ok-soft:rgba(61,211,154,.12); --warn:#f5b13d; --warn-soft:rgba(245,177,61,.13); --err:#ff6b70;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -14px rgba(0,0,0,.6);
+  --bg:#131416; --surface:#1e2124; --surface-2:#26292d; --surface-3:#33363d;
+  --ink:#f0f2f4; --ink-2:#c6ccd2; --ink-3:#98a1aa; --line:#33363d; --line-2:#58616a;
+  --accent:#6b9ef8; --accent-2:#8fb5fa; --accent-soft:#1b2a44; --accent-ink:#8fb5fa; --on-accent:#131416; --navy:#8fb5fa;
+  --ok:#5cc172; --ok-soft:#1c2e21; --warn:#f0b44c; --warn-soft:#33291a; --err:#ff7a5c;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:15px;line-height:1.55;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;
-  background-image:radial-gradient(900px 420px at 50% -120px,var(--bg-glow),transparent 70%)}
-button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Pretendard GOV","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all}
+button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 
-/* nav */
-.nav{position:sticky;top:0;z-index:20;backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px;text-decoration:none}
-.brand-mark{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
-.nav-actions{display:flex;gap:6px;align-items:center}
-.icon-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:550;color:var(--ink-2);text-decoration:none;transition:border-color .15s,color .15s}
-.icon-btn:hover{color:var(--ink);border-color:var(--line-2)}
-.icon-btn svg{width:16px;height:16px}
+/* 상단 안내 띠 + 머리글 */
+.notice{background:var(--surface-2);border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink-2)}
+.notice .wrap{display:flex;align-items:center;height:36px}
+.nav{background:var(--surface);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{font-weight:700;font-size:20px;text-decoration:none;color:var(--ink);letter-spacing:-.02em}
+.nav-actions{display:flex;gap:4px;align-items:center}
+.icon-btn{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:var(--r-md);border:0;background:none;font-size:15px;color:var(--ink-2);text-decoration:none}
+.icon-btn:hover{color:var(--ink);background:var(--surface-2)}
 
-/* hero */
-.hero{padding:56px 0 28px;text-align:center}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--ink-2);box-shadow:var(--shadow)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
-.dot.off{background:var(--ink-3);box-shadow:0 0 0 4px var(--surface-3)}
-h1{font-size:clamp(32px,5.2vw,52px);line-height:1.12;letter-spacing:-.045em;font-weight:750;margin:22px 0 14px}
-h1 .grad{background:linear-gradient(120deg,var(--accent) 10%,#b06cff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{max-width:560px;margin:0 auto;color:var(--ink-2);font-size:16.5px;line-height:1.65}
+/* 페이지 제목 */
+.hero{padding:28px 0 4px}
+.crumb{font-size:14px;color:var(--ink-3);margin:0 0 10px}
+.crumb span+span::before{content:">";margin:0 8px;color:var(--line-2)}
+.title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+h1{font-size:clamp(28px,3.4vw,36px);line-height:1.3;letter-spacing:-.03em;font-weight:700;margin:0}
+.status{font-size:14px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dot.off{background:var(--ink-3)}
+.summary{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);padding:18px 22px;margin-top:20px}
+.summary ul{margin:0;padding:0;list-style:none;font-size:16px;color:var(--ink-2);line-height:1.9}
+.summary li::before{content:"";display:inline-block;width:4px;height:4px;background:var(--ink-3);vertical-align:middle;margin:0 10px 3px 2px}
+.cats-all{font-size:14px;color:var(--ink-2);max-width:420px}
+.cats-all summary{cursor:pointer;color:var(--accent-ink);font-weight:600}
+.cats-all p{margin:8px 0 0;line-height:1.8}
 
 /* layout */
-.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start;margin-top:28px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start;margin-top:20px}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-.col{display:flex;flex-direction:column;gap:16px;min-width:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow);padding:22px;min-width:0}
-.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.card-t{font-size:13px;font-weight:650;color:var(--ink-2);letter-spacing:-.005em;display:flex;align-items:center;gap:8px}
-.card-t svg{width:16px;height:16px;color:var(--ink-3)}
-.hint{font-size:12.5px;color:var(--ink-3)}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px 24px;min-width:0}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.card-t{font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.hint{font-size:14px;color:var(--ink-3)}
+.label{font-size:14.5px;font-weight:600;color:var(--ink-2);margin-bottom:8px}
 
-/* composer */
-.composer{border-radius:var(--r-lg);background:var(--surface-2);border:1px solid transparent;transition:border-color .15s,background .15s,box-shadow .15s}
-.composer:focus-within{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px var(--accent-soft)}
-.composer textarea{display:block;width:100%;min-height:118px;max-height:280px;border:0;background:transparent;resize:none;padding:16px 16px 6px;font-size:16px;line-height:1.65;outline:none}
+/* 입력 */
+.composer{border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line-2)}
+.composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.composer textarea{display:block;width:100%;min-height:130px;max-height:300px;border:0;background:transparent;resize:none;padding:14px 16px 6px;font-size:17px;line-height:1.7;outline:none}
 .composer textarea::placeholder{color:var(--ink-3)}
 .composer-foot{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 10px 16px}
-.kbd{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--ink-3)}
-.kbd kbd{font:inherit;font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 1px 2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--ink-2);transition:all .15s}
-.chip:hover{border-color:var(--line-2);color:var(--ink);transform:translateY(-1px)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-weight:650;font-size:14.5px;transition:background .15s,transform .06s,opacity .15s}
-.btn:hover{background:var(--accent-2)} .btn:active{transform:scale(.98)}
+.kbd{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;color:var(--ink-3)}
+.kbd kbd{font:inherit;font-size:12px;padding:0 5px;border-radius:3px;border:1px solid var(--line-2);color:var(--ink-2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0 0}
+.chips::before{content:"예시 민원";width:100%;font-size:14px;color:var(--ink-3);margin-bottom:2px}
+.chip{height:34px;padding:0 12px;border-radius:var(--r-md);border:1px solid var(--line-2);background:var(--surface);font-size:14.5px;color:var(--ink-2)}
+.chip:hover{border-color:var(--accent);color:var(--accent-ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 20px;border-radius:var(--r-md);border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:16px}
+.btn:hover{background:var(--accent-2);border-color:var(--accent-2)}
 .btn[aria-busy=true]{opacity:.75;pointer-events:none}
-.btn svg{width:16px;height:16px}
-.btn.secondary{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)} .btn.secondary:hover{background:var(--surface-3)}
-.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+.btn.secondary{background:var(--surface);color:var(--ink);border:1px solid var(--line-2)} .btn.secondary:hover{background:var(--surface-2)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.err{color:var(--err);font-size:13px;min-height:18px;margin:10px 2px 0}
+.err{color:var(--err);font-size:14px;min-height:18px;margin:10px 2px 0}
 
-/* threshold */
-.th-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.th-val{font-size:30px;font-weight:750;letter-spacing:-.04em}
-.range{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:6px 0 2px}
-.range::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--surface-3) var(--p,50%))}
-.range::-moz-range-track{height:6px;border-radius:99px;background:var(--surface-3)}
-.range::-moz-range-progress{height:6px;border-radius:99px;background:var(--accent)}
-.range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px var(--line-2),0 2px 8px rgba(0,0,0,.2);transition:transform .15s}
-.range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px var(--line-2),0 2px 8px rgba(0,0,0,.2)}
-.range:active::-webkit-slider-thumb{transform:scale(1.12)}
-.scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.tile{background:var(--surface-2);border-radius:var(--r-md);padding:12px 14px}
-.tile small{display:block;font-size:12px;color:var(--ink-3);margin-bottom:2px}
-.tile b{font-size:21px;font-weight:700;letter-spacing:-.03em}
-.spark{width:100%;height:84px;margin-top:12px;display:block}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-3);margin-top:6px}
-.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* 기준 */
+.th-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.th-val{font-size:30px;font-weight:700;color:var(--ink)}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:8px 0 2px}
+.range::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--surface-3) var(--p,50%))}
+.range::-moz-range-track{height:6px;border-radius:3px;background:var(--surface-3)}
+.range::-moz-range-progress{height:6px;border-radius:3px;background:var(--accent)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-3)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.tile{padding:12px 16px;background:var(--surface)}
+.tile+.tile{border-left:1px solid var(--line)}
+.tile small{display:block;font-size:14px;color:var(--ink-3)}
+.tile b{font-size:22px;font-weight:700}
+.spark{width:100%;height:90px;margin-top:14px;display:block}
+.legend{display:flex;gap:16px;font-size:13.5px;color:var(--ink-3);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle}
 
-/* result */
-.result{min-height:420px;display:flex;flex-direction:column}
-.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--ink-3);padding:30px}
-.empty .orb{width:64px;height:64px;border-radius:20px;margin:0 auto 16px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
-.empty .orb svg{width:28px;height:28px}
-.empty p{margin:0;font-size:14px}
-.empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:4px;font-weight:650}
-.verdict{display:flex;gap:18px;align-items:center}
-.ring{position:relative;width:92px;height:92px;flex:0 0 auto}
+/* 결과 */
+.result{min-height:440px;display:flex;flex-direction:column}
+.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--ink-3);padding:30px;background:var(--surface-2);border-radius:var(--r-lg)}
+.empty p{margin:0;font-size:15px}
+.empty strong{display:block;color:var(--ink-2);font-size:17px;margin-bottom:6px;font-weight:600}
+.verdict{display:flex;gap:20px;align-items:center}
+.ring{position:relative;width:88px;height:88px;flex:0 0 auto}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .bg{stroke:var(--surface-3)}
-.ring .fg{stroke:var(--accent);transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1),stroke .3s}
-.ring .lbl{position:absolute;inset:0;display:grid;place-items:center;font-weight:750;font-size:20px;letter-spacing:-.03em}
-.verdict h2{margin:0 0 6px;font-size:clamp(24px,3.2vw,30px);letter-spacing:-.04em;font-weight:750;line-height:1.25;word-break:keep-all}
-@media (max-width:520px){.ring{width:74px;height:74px}.ring .lbl{font-size:17px}.verdict{gap:14px}.verdict h2{font-size:22px}.verdict .why{display:block;margin:6px 0 0}.nav .icon-btn span{display:none}.card{padding:18px}.hero{padding:40px 0 20px}}
-.badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:650}
-.badge svg{width:14px;height:14px}
-.badge.ok{background:var(--ok-soft);color:var(--ok)} .badge.warn{background:var(--warn-soft);color:var(--warn)}
-.why{font-size:13px;color:var(--ink-3);margin-left:8px}
+.ring .fg{stroke:var(--accent);transition:stroke-dashoffset .6s ease,stroke .3s}
+.ring .lbl{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:19px}
+.verdict h2{margin:0 0 8px;font-size:clamp(23px,2.8vw,28px);letter-spacing:-.03em;font-weight:700;line-height:1.3}
+.verdict h2 small{display:block;font-size:14px;font-weight:500;color:var(--ink-3);letter-spacing:0;margin-bottom:2px}
+@media (max-width:520px){.ring{width:72px;height:72px}.ring .lbl{font-size:16px}.verdict{gap:14px}.verdict h2{font-size:22px}.verdict .why{display:block;margin:6px 0 0}.card{padding:18px}.wrap{padding:0 16px}}
+.badge{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:var(--r-md);font-size:14.5px;font-weight:700;border:1px solid transparent}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:currentColor} .badge.warn{background:var(--warn-soft);color:var(--warn);border-color:currentColor}
+.why{font-size:14.5px;color:var(--ink-2);margin-left:10px}
 .sep{height:1px;background:var(--line);margin:20px 0}
-.cands .row{display:grid;grid-template-columns:96px minmax(0,1fr) 52px;gap:12px;align-items:center;margin:11px 0;font-size:14px}
-.bar{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
-.bar span{display:block;height:100%;border-radius:99px;background:var(--surface-3);width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.cands .row:first-child .bar span{background:linear-gradient(90deg,var(--accent),#9a6bff)}
-.cands .row:first-child{font-weight:650}
+.cands .row{display:grid;grid-template-columns:110px minmax(0,1fr) 60px;gap:12px;align-items:center;margin:10px 0;font-size:16px}
+.bar{height:10px;border-radius:2px;background:var(--surface-2);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--line-2);width:0;transition:width .6s ease}
+.cands .row:first-child .bar span{background:var(--accent)}
+.cands .row:first-child{font-weight:700}
 .pc{text-align:right;color:var(--ink-2)}
-.evi{font-size:16.5px;line-height:2.05;word-break:keep-all;margin:0}
-.evi mark{color:inherit;border-radius:7px;padding:2px 5px;margin:0 -1px;background:rgba(124,92,255,var(--a,.2));box-shadow:inset 0 -2px 0 rgba(124,92,255,calc(var(--a,.2) + .25));cursor:help}
-.note{font-size:12.5px;color:var(--ink-3);margin:10px 0 0;line-height:1.6}
-.skel{border-radius:10px;background:linear-gradient(90deg,var(--surface-2) 25%,var(--surface-3) 37%,var(--surface-2) 63%);background-size:400% 100%;animation:sh 1.3s ease infinite}
-@keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
-details.dev{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
-details.dev summary{cursor:pointer;font-size:13px;color:var(--ink-3);list-style:none;display:flex;align-items:center;gap:6px}
-details.dev summary::-webkit-details-marker{display:none}
-details.dev summary svg{width:14px;height:14px;transition:transform .2s}
-details.dev[open] summary svg{transform:rotate(90deg)}
-pre{margin:12px 0 0;background:var(--surface-2);border-radius:var(--r-md);padding:14px;overflow:auto;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink-2);max-height:260px}
-.fade-in{animation:fi .45s cubic-bezier(.2,.8,.2,1) both}
-@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.evi{font-size:17.5px;line-height:2.1;margin:0}
+.evi mark{color:inherit;background:none;padding:0 1px;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:calc(1px + var(--a,.2) * 6px);text-underline-offset:6px;cursor:help}
+.note{font-size:14px;color:var(--ink-3);margin:12px 0 0;line-height:1.75}
+.skel{border-radius:4px;background:var(--surface-2)}
+details.dev{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+details.dev summary{cursor:pointer;font-size:14px;color:var(--ink-3)}
+pre{margin:12px 0 0;background:var(--surface-2);border-radius:var(--r-md);padding:14px;overflow:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink-2);max-height:260px}
+.fade-in{}
 
-/* batch */
-.batch{margin-top:16px}
-.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:1.5px dashed var(--line-2);border-radius:var(--r-lg);padding:30px 18px;background:var(--surface-2);transition:all .15s;cursor:pointer}
+/* 일괄 */
+.batch{margin-top:20px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:1px dashed var(--line-2);border-radius:var(--r-lg);padding:28px 18px;background:var(--surface-2);cursor:pointer}
 .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
-.drop .orb{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--surface);color:var(--accent);border:1px solid var(--line)}
-.drop .orb svg{width:20px;height:20px}
-.drop b{font-size:15px}
-.drop span{font-size:13px;color:var(--ink-3)}
-.drop .row-btns{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;justify-content:center}
-.bstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.split{height:12px;border-radius:99px;overflow:hidden;display:flex;background:var(--surface-3);margin:16px 0 6px}
-.split span{height:100%;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;margin-top:18px}
+.drop b{font-size:16px;font-weight:600}
+.drop span{font-size:14.5px;color:var(--ink-3)}
+.drop .row-btns{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center}
+.bstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.bstats .tile+.tile{border-left:1px solid var(--line)}
+.split{height:10px;border-radius:2px;overflow:hidden;display:flex;background:var(--surface-3);margin:16px 0 6px}
+.split span{height:100%;transition:width .6s ease}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;margin-top:20px}
 @media (max-width:820px){.bgrid{grid-template-columns:minmax(0,1fr)}}
-.cats .row{display:grid;grid-template-columns:88px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
-.cats .bar span{background:var(--accent);opacity:.85}
-.tbl{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
-.tbl th{font-weight:550;color:var(--ink-3);text-align:left;padding:0 8px 8px;font-size:12px}
-.tbl td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:middle}
-.tbl td.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbl .badge{height:24px;font-size:12px;padding:0 8px}
-.tbl col.c1{width:auto}.tbl col.c2{width:92px}.tbl col.c3{width:64px}.tbl col.c4{width:104px}
-@media (max-width:560px){.tbl col.c3{width:52px}.tbl col.c4{width:44px}.tbl .badge .lbl{display:none}}
+.cats .row{display:grid;grid-template-columns:100px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14.5px;margin:8px 0}
+.cats .bar span{background:var(--accent)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed;border-top:2px solid var(--ink)}
+.tbl th{font-weight:600;color:var(--ink);text-align:center;padding:10px 8px;font-size:14.5px;background:var(--surface-2);border-bottom:1px solid var(--line-2)}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:center}
+.tbl td.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.tbl .badge{height:24px;font-size:13px;padding:0 7px}
+.tbl col.c1{width:auto}.tbl col.c2{width:96px}.tbl col.c3{width:72px}.tbl col.c4{width:104px}
+@media (max-width:560px){.tbl col.c3{width:56px}.tbl col.c4{width:60px}.tbl .badge .lbl{font-size:12px}}
 
-/* rag */
-.rag{margin-top:16px}
-.rag-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.field{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);padding:0 12px;font-size:14px;min-width:0;width:200px;outline:none}
-.field:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px var(--accent-soft)}
-.seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
-.seg button{height:32px;padding:0 12px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:600;color:var(--ink-3)}
-.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
-.rag-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;margin-top:16px;align-items:start}
+/* 유사 상담·초안 */
+.rag{margin-top:20px}
+.rag-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface-2);border-radius:var(--r-lg);padding:14px 16px}
+.field{height:42px;border-radius:var(--r-md);border:1px solid var(--line-2);background:var(--surface);padding:0 12px;font-size:15.5px;min-width:0;width:260px;outline:none}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.seg{display:inline-flex;border-radius:var(--r-md);border:1px solid var(--line-2);overflow:hidden;background:var(--surface)}
+.seg button{height:40px;padding:0 14px;border:0;background:var(--surface);font-size:15px;color:var(--ink-2)}
+.seg button+button{border-left:1px solid var(--line-2)}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--on-accent);font-weight:600}
+.rag-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;margin-top:18px;align-items:start}
 @media (max-width:900px){.rag-grid{grid-template-columns:minmax(0,1fr)}}
-.refs{display:flex;flex-direction:column;gap:10px}
-.ref{border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;background:var(--surface)}
-.ref-h{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3);margin-bottom:4px}
-.ref-n{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:12px}
-.ref-t{font-weight:650;font-size:14px;margin:2px 0 4px}
-.ref-q{font-size:13px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.refs{display:flex;flex-direction:column;gap:8px}
+.ref{border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;background:var(--surface)}
+.ref-h{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-3);margin-bottom:4px}
+.ref-n{font-weight:700;font-size:13.5px;color:var(--accent-ink)}
+.ref-t{font-weight:600;font-size:16px;margin:2px 0 4px}
+.ref-q{font-size:15px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ref details{margin-top:6px}
-.ref summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink);list-style:none}
-.ref summary::-webkit-details-marker{display:none}
-.ref .ans{margin-top:6px;font-size:13px;color:var(--ink-2);white-space:pre-wrap;background:var(--surface-2);border-radius:var(--r-md);padding:10px 12px;max-height:220px;overflow:auto}
-.draft{min-height:220px;border-radius:var(--r-lg);background:var(--surface-2);padding:16px 18px;font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:keep-all}
-.draft.placeholder{display:grid;place-items:center;color:var(--ink-3);font-size:14px;text-align:center}
-.draft .cite{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:6px;background:var(--accent-soft);color:var(--accent-ink);font-size:11.5px;font-weight:700;vertical-align:1px}
-.draft mark{background:var(--warn-soft);color:inherit;border-radius:4px;padding:0 2px}
-.caret{display:inline-block;width:8px;height:1.1em;vertical-align:-3px;background:var(--accent);border-radius:2px;animation:blink 1s steps(2) infinite;margin-left:2px}
+.ref summary{cursor:pointer;font-size:14px;color:var(--accent-ink)}
+.ref .ans{margin-top:6px;font-size:14.5px;color:var(--ink-2);white-space:pre-wrap;background:var(--surface-2);border-radius:var(--r-md);padding:10px 12px;max-height:240px;overflow:auto}
+.draft{min-height:240px;border-radius:var(--r-lg);border:1px solid var(--line-2);background:var(--surface);padding:18px 20px;font-size:16.5px;line-height:1.9;white-space:pre-wrap}
+.draft.placeholder{display:grid;place-items:center;color:var(--ink-3);font-size:15px;text-align:center;background:var(--surface-2);border-color:var(--line)}
+.draft .cite{font-size:12.5px;font-weight:700;color:var(--accent-ink);vertical-align:super;padding:0 1px}
+.draft mark{background:var(--warn-soft);color:inherit;padding:0 2px}
+.caret{display:inline-block;width:7px;height:1.05em;vertical-align:-2px;background:var(--ink-3);animation:blink 1s steps(2) infinite;margin-left:2px}
 @keyframes blink{to{opacity:0}}
-.checks{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:13px;color:var(--ink-2)}
-.checks div{display:flex;gap:8px;align-items:flex-start}
-.checks i{flex:0 0 auto;font-style:normal;width:18px;text-align:center}
+.checks{display:flex;flex-direction:column;gap:6px;margin-top:14px;font-size:15px;color:var(--ink-2)}
+.checks div{display:flex;gap:10px;align-items:baseline}
+.checks i{flex:0 0 auto;font-style:normal;font-size:13px;font-weight:700;padding:1px 7px;border-radius:3px;border:1px solid var(--line-2);color:var(--ink-2)}
+.checks i.w{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
 
 /* ?blur : 화면 녹화용. 참고 상담 본문(AI Hub 데이터)을 흐리게 */
 .blur .ref-t,.blur .ref-q,.blur .ans{filter:blur(4.5px);user-select:none}
 
-footer{margin:56px 0 40px;color:var(--ink-3);font-size:12.5px;line-height:1.8;text-align:center}
-footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line-2)}
+footer{margin:48px 0 0;padding:24px 0 40px;border-top:1px solid var(--line-2);color:var(--ink-3);font-size:14px;line-height:1.8}
+footer a{color:var(--ink-2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
-  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
-  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
-  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
-  <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h11M4 18h7"/></symbol>
-  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
-  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-  <symbol id="i-gh" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
-</svg>
 
+<div class="notice"><div class="wrap">개인 포트폴리오용 시연 화면 · 실제 행정 서비스 아님</div></div>
 <nav class="nav" aria-label="상단">
   <div class="wrap">
-    <a class="brand" href="#top"><span class="brand-mark"><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 11h14M9 16h9M9 21h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span>민원 분류기</a>
+    <a class="brand" href="#top">민원 분류·답변 도우미</a>
     <div class="nav-actions">
-      <a class="icon-btn" href="/docs" target="_blank" rel="noopener">API</a>
-      <a class="icon-btn" href="https://github.com/yub-2n/minwon-intent" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg><span>GitHub</span></a>
-      <button class="icon-btn" id="theme" aria-label="화면 밝기 바꾸기"><svg><use href="#i-moon"/></svg></button>
+      <a class="icon-btn" href="/docs" target="_blank" rel="noopener">API 문서</a>
+      <a class="icon-btn" href="https://github.com/yub-2n/minwon-intent" target="_blank" rel="noopener">GitHub</a>
+      <button class="icon-btn" id="theme" aria-label="화면 밝기 바꾸기">어두운 화면</button>
     </div>
   </div>
 </nav>
 
 <main class="wrap" id="top">
   <section class="hero">
-    <span class="eyebrow"><span class="dot off" id="status-dot"></span><span id="status-text">모델 확인 중</span></span>
-    <h1>민원을 읽고,<br><span class="grad">담당 분야를 바로 찾아요</span></h1>
-    <p class="sub">18개 분야 중 하나를 골라 드려요. 확신이 낮은 민원은 무리하지 않고 담당자에게 넘겨요. 비슷한 과거 상담을 찾아 답변 초안도 써 드려요.</p>
+    <p class="crumb"><span>홈</span><span>민원 업무</span><span>민원 분류</span></p>
+    <div class="title-row">
+      <h1>민원 담당 분야 분류</h1>
+      <div class="status"><span class="dot off" id="status-dot"></span><span id="status-text">모델 확인 중</span></div>
+    </div>
+    <div class="summary">
+      <ul>
+        <li>민원 문장의 담당 분야 자동 분류 (교통, 세무, 환경미화 등 18개 분야)</li>
+        <li>확신도가 기준보다 낮은 민원은 담당자 검토로 전환</li>
+        <li>유사 과거 상담 조회 및 답변 초안 작성 지원</li>
+      </ul>
+      <details class="cats-all"><summary>분류 대상 분야 (18개)</summary><p>건축허가, 경제, 공통, 교통, 농업·축산, 문화·체육·관광, 보건소, 복지, 산림, 상하수도, 세무, 안전건설, 위생, 자동차, 정보통신, 토지, 행정, 환경미화<br>※ AI Hub 민원 데이터(창원시 콜센터, 국민신문고)의 대분류 기준</p></details>
+    </div>
   </section>
 
   <div class="grid">
     <div class="col">
       <section class="card" aria-labelledby="in-t">
-        <div class="card-h"><span class="card-t" id="in-t"><svg><use href="#i-text"/></svg>민원 내용</span><span class="hint num" id="count">0 / 1000</span></div>
+        <div class="card-h"><span class="card-t" id="in-t">민원 내용 입력</span><span class="hint num" id="count">0 / 1000</span></div>
         <div class="composer">
           <label class="sr" for="text">민원 내용</label>
           <textarea id="text" maxlength="1000" placeholder="예) 집 앞 도로에 불법주차 차량이 계속 서 있어요"></textarea>
           <div class="composer-foot">
             <span class="kbd"><kbd>⌘</kbd><kbd>Enter</kbd></span>
-            <button class="btn" id="go"><svg><use href="#i-spark"/></svg><span>분류하기</span></button>
+            <button class="btn" id="go"><span>분류</span></button>
           </div>
         </div>
         <div class="chips" id="examples" aria-label="예시 민원"></div>
@@ -276,51 +265,51 @@ footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--l
       </section>
 
       <section class="card" aria-labelledby="th-t">
-        <div class="card-h"><span class="card-t" id="th-t"><svg><use href="#i-sliders"/></svg>운영 기준</span><span class="hint">검증셋 실측</span></div>
+        <div class="card-h"><span class="card-t" id="th-t">자동 배정 기준</span><span class="hint">검증셋 실측값</span></div>
         <div class="th-top">
-          <div><div class="hint">이 확신 이상이면 자동 처리</div><div class="th-val num" id="thv">0.96</div></div>
-          <button class="chip" id="reset" hidden>추천값으로</button>
+          <div><div class="hint">확신도 기준값 (이상이면 자동 배정)</div><div class="th-val num" id="thv">0.96</div></div>
+          <button class="chip" id="reset" hidden>추천값 적용</button>
         </div>
-        <label class="sr" for="th">자동 처리 기준</label>
+        <label class="sr" for="th">자동 배정 기준</label>
         <input class="range" type="range" id="th" min="0" max="0" step="1" value="0">
         <div class="scale num"><span>0.50</span><span>0.99</span></div>
         <div class="tiles">
-          <div class="tile"><small>자동 처리 비율</small><b class="num" id="ar">–</b></div>
-          <div class="tile"><small>자동 처리분 정확도</small><b class="num" id="aa">–</b></div>
+          <div class="tile"><small>자동 배정 비율</small><b class="num" id="ar">–</b></div>
+          <div class="tile"><small>자동 배정분 정확도</small><b class="num" id="aa">–</b></div>
         </div>
-        <svg class="spark" id="spark" viewBox="0 0 300 84" preserveAspectRatio="none" role="img" aria-label="기준별 자동 처리 비율과 정확도"></svg>
-        <div class="legend"><span><i style="background:var(--accent)"></i>자동 처리 비율</span><span><i style="background:var(--ok)"></i>정확도</span></div>
-        <p class="note">기준을 올리면 정확도는 오르고 자동 처리는 줄어요. 추천값은 정확도 95% 이상 중 자동 처리가 가장 많은 기준이에요.</p>
+        <svg class="spark" id="spark" viewBox="0 0 300 84" preserveAspectRatio="none" role="img" aria-label="기준별 자동 배정 비율과 정확도"></svg>
+        <div class="legend"><span><i style="background:var(--accent)"></i>자동 배정 비율</span><span><i style="background:var(--ok)"></i>정확도</span></div>
+        <p class="note">기준 상향 시 정확도 상승, 자동 배정 비율 감소<br>추천값: 정확도 95% 이상 기준 중 자동 배정 비율이 가장 높은 값</p>
       </section>
     </div>
 
     <section class="card result" aria-live="polite" aria-labelledby="r-t">
-      <div class="card-h"><span class="card-t" id="r-t"><svg><use href="#i-spark"/></svg>분류 결과</span><span class="hint num" id="latency"></span></div>
+      <div class="card-h"><span class="card-t" id="r-t">분류 결과</span><span class="hint num" id="latency"></span></div>
       <div class="empty" id="empty">
-        <div><div class="orb"><svg><use href="#i-spark"/></svg></div><strong>민원을 넣어 보세요</strong><p>예시를 누르면 바로 분류해요</p></div>
+        <div><strong>분류 결과 없음</strong><p>민원 내용 입력 또는 예시 민원 선택 시 결과 표시</p></div>
       </div>
       <div id="loading" hidden>
-        <div class="verdict"><div class="skel" style="width:92px;height:92px;border-radius:50%"></div><div style="flex:1"><div class="skel" style="height:28px;width:70%"></div><div class="skel" style="height:22px;width:40%;margin-top:10px"></div></div></div>
+        <div class="verdict"><div class="skel" style="width:88px;height:88px;border-radius:50%"></div><div style="flex:1"><div class="skel" style="height:28px;width:70%"></div><div class="skel" style="height:22px;width:40%;margin-top:10px"></div></div></div>
         <div class="sep"></div>
         <div class="skel" style="height:12px;margin:14px 0"></div><div class="skel" style="height:12px;width:60%;margin:14px 0"></div><div class="skel" style="height:12px;width:35%;margin:14px 0"></div>
       </div>
       <div id="out" hidden>
         <div class="verdict">
-          <div class="ring"><svg viewBox="0 0 92 92"><circle class="bg" cx="46" cy="46" r="38" fill="none" stroke-width="9"/><circle class="fg" id="ring" cx="46" cy="46" r="38" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="238.8"/></svg><div class="lbl num" id="pct">0%</div></div>
+          <div class="ring"><svg viewBox="0 0 92 92"><circle class="bg" cx="46" cy="46" r="38" fill="none" stroke-width="8"/><circle class="fg" id="ring" cx="46" cy="46" r="38" fill="none" stroke-width="8" stroke-dasharray="238.8" stroke-dashoffset="238.8"/></svg><div class="lbl num" id="pct">0%</div></div>
           <div style="min-width:0">
             <h2 id="head"></h2>
             <div><span class="badge" id="route"></span><span class="why" id="why"></span></div>
           </div>
         </div>
         <div class="sep"></div>
-        <div class="hint" style="margin-bottom:4px">후보 분야</div>
+        <div class="label">후보 분야 (상위 3개)</div>
         <div class="cands" id="cands"></div>
         <div class="sep"></div>
-        <div class="hint" style="margin-bottom:8px">모델이 본 근거</div>
+        <div class="label">판단 근거 단어</div>
         <p class="evi" id="evi"></p>
         <p class="note" id="evi-note"></p>
         <details class="dev">
-          <summary><svg><use href="#i-chev"/></svg>API 응답 보기</summary>
+          <summary>API 응답 원문 보기</summary>
           <pre id="json"></pre>
         </details>
       </div>
@@ -328,63 +317,62 @@ footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--l
   </div>
 
   <section class="card rag" aria-labelledby="g-t">
-    <div class="card-h"><span class="card-t" id="g-t"><svg><use href="#i-layers"/></svg>비슷한 과거 상담 + 답변 초안</span><span class="hint" id="rag-status">준비 확인 중</span></div>
+    <div class="card-h"><span class="card-t" id="g-t">유사 상담 조회 및 답변 초안 작성</span><span class="hint" id="rag-status">준비 확인 중</span></div>
     <div class="rag-ctl">
       <label class="sr" for="org">민원을 받은 기관</label>
-      <input class="field" id="org" maxlength="50" placeholder="기관 (예: 서울특별시, 비워도 돼요)">
+      <input class="field" id="org" maxlength="50" placeholder="기관명 (예: 서울특별시, 선택 입력)">
       <div class="seg" role="group" aria-label="초안 쓰는 방식">
-        <button type="button" id="m-rag" aria-pressed="true">참고 상담 보고 쓰기</button>
-        <button type="button" id="m-norag" aria-pressed="false">참고 없이 쓰기</button>
+        <button type="button" id="m-rag" aria-pressed="true">참고 상담 활용</button>
+        <button type="button" id="m-norag" aria-pressed="false">참고 없이 작성</button>
       </div>
-      <button class="btn secondary" id="find" type="button"><svg><use href="#i-text"/></svg><span>비슷한 상담 찾기</span></button>
-      <button class="btn" id="write" type="button"><svg><use href="#i-spark"/></svg><span>답변 초안 쓰기</span></button>
+      <button class="btn secondary" id="find" type="button"><span>유사 상담 조회</span></button>
+      <button class="btn" id="write" type="button"><span>답변 초안 작성</span></button>
     </div>
     <p class="err" id="gerr" role="alert"></p>
     <div class="rag-grid">
       <div>
-        <div class="hint" style="margin-bottom:8px">공공기관이 예전에 실제로 답한 비슷한 상담 <span id="ref-time" class="num"></span></div>
-        <div class="refs" id="refs"><div class="ref"><div class="ref-q">위에 민원을 넣고 '비슷한 상담 찾기'를 누르세요. 분류하기를 누를 때도 같이 찾아요.</div></div></div>
+        <div class="label">유사 과거 상담 (공공기관 실제 답변) <span id="ref-time" class="num hint"></span></div>
+        <div class="refs" id="refs"><div class="ref"><div class="ref-q">민원 내용 입력 후 '유사 상담 조회' 선택 (분류 시 자동 조회)</div></div></div>
       </div>
       <div>
-        <div class="hint" style="margin-bottom:8px;display:flex;justify-content:space-between"><span>담당자가 다듬어 보낼 답변 초안</span><span class="num" id="draft-time"></span></div>
-        <div class="draft placeholder" id="draft">초안은 한 건에 약 10~30초 걸려요 (맥에서 Qwen2.5-7B 4비트)</div>
+        <div class="label" style="display:flex;justify-content:space-between"><span>답변 초안 (담당자 검토 후 발송)</span><span class="num hint" id="draft-time"></span></div>
+        <div class="draft placeholder" id="draft">초안 작성 소요 시간: 건당 약 10~30초 (맥, Qwen2.5-7B 4비트)</div>
         <div class="checks" id="checks" hidden></div>
-        <p class="note">초안은 그대로 보내지 말고 담당자가 확인해야 해요. 평가해 보니 참고 상담을 보고 쓰면 실제 답변에 더 가까워지지만(50건 중 43건), 참고 상담의 부서 이름·법 조항을 이 민원에 맞는지 따지지 않고 가져오는 실수도 더 많았어요. <mark style="background:var(--warn-soft);border-radius:4px;padding:0 3px">노란색</mark>은 조항·전화번호·날짜·금액이라 꼭 확인할 부분이에요.</p>
+        <p class="note">※ 초안은 담당자 검토 후 발송<br>※ 평가 결과: 참고 상담 활용 시 실제 답변과의 유사도 상승(50건 중 43건). 단, 참고 상담의 부서명·법 조항을 그대로 옮기는 오류도 증가<br>※ <mark style="background:var(--warn-soft);padding:0 3px">노란색 표시</mark>: 조항·전화번호·날짜·금액 (사실 확인 필수 항목)</p>
       </div>
     </div>
   </section>
 
   <section class="card batch" aria-labelledby="b-t">
-    <div class="card-h"><span class="card-t" id="b-t"><svg><use href="#i-layers"/></svg>여러 건 한 번에</span><span class="hint">CSV · 최대 1,000건</span></div>
+    <div class="card-h"><span class="card-t" id="b-t">일괄 분류 (CSV)</span><span class="hint">최대 1,000건</span></div>
     <label class="drop" id="drop" for="file">
-      <span class="orb"><svg><use href="#i-upload"/></svg></span>
-      <b>CSV 파일을 끌어다 놓거나 눌러서 올리세요</b>
-      <span>첫 줄에 text 열이 있거나, 한 줄에 한 건씩 적힌 파일이면 돼요</span>
-      <span class="row-btns"><button type="button" class="btn secondary" id="sample"><svg><use href="#i-download"/></svg>예시 파일</button></span>
+      <b>CSV 파일 끌어다 놓기 또는 클릭하여 선택</b>
+      <span>첫 줄에 text 열이 있거나 한 줄에 한 건씩 작성된 파일</span>
+      <span class="row-btns"><button type="button" class="btn secondary" id="sample">예시 파일 내려받기</button></span>
     </label>
     <input type="file" id="file" accept=".csv,text/csv" class="sr">
     <p class="err" id="berr" role="alert"></p>
     <div id="bout" hidden class="fade-in">
       <div class="bstats">
         <div class="tile"><small>전체</small><b class="num" id="bt">–</b></div>
-        <div class="tile"><small>자동 처리</small><b class="num" id="ba" style="color:var(--ok)">–</b></div>
-        <div class="tile"><small>담당자 확인</small><b class="num" id="bv" style="color:var(--warn)">–</b></div>
+        <div class="tile"><small>자동 배정</small><b class="num" id="ba" style="color:var(--ok)">–</b></div>
+        <div class="tile"><small>담당자 검토</small><b class="num" id="bv" style="color:var(--warn)">–</b></div>
       </div>
       <div class="split" aria-hidden="true"><span id="sa" style="background:var(--ok)"></span><span id="sv" style="background:var(--warn)"></span></div>
       <div class="bgrid">
-        <div><div class="hint" style="margin-bottom:6px">분야별 건수</div><div class="cats" id="cats"></div></div>
+        <div><div class="label">분야별 건수</div><div class="cats" id="cats"></div></div>
         <div>
-          <div class="hint" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><span>미리보기</span><button class="btn secondary" id="dl" style="height:32px;font-size:13px"><svg><use href="#i-download"/></svg>결과 CSV</button></div>
+          <div class="label" style="display:flex;justify-content:space-between;align-items:center"><span>미리보기 (상위 8건)</span><button class="btn secondary" id="dl" style="height:32px;font-size:13px">결과 CSV 내려받기</button></div>
           <table class="tbl"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup>
-            <thead><tr><th>민원</th><th>분야</th><th>확신</th><th>처리</th></tr></thead><tbody id="btab"></tbody></table>
+            <thead><tr><th>민원 내용</th><th>분야</th><th>확신도</th><th>처리</th></tr></thead><tbody id="btab"></tbody></table>
         </div>
       </div>
     </div>
   </section>
 
   <footer>
-    klue/roberta-base를 민원 64만 문장으로 미세조정한 대분류 18개 분류기 · <a href="https://github.com/yub-2n/minwon-intent">코드와 결과</a><br>
-    한국지능정보사회진흥원(NIA) AI Hub "민원 업무 자동화 인공지능 언어 데이터", "공공 민원 상담 LLM 사전학습 및 Instruction Tuning 데이터"를 활용했어요. 화면의 예시 민원은 지어낸 문장이에요.
+    분류 모델: klue/roberta-base를 민원 64만 문장으로 미세조정한 18개 분야 분류 모델 · <a href="https://github.com/yub-2n/minwon-intent">코드와 결과</a><br>
+    이 프로젝트는 한국지능정보사회진흥원(NIA)의 AI Hub 데이터를 활용했습니다. (민원 업무 자동화 인공지능 언어 데이터, 공공 민원 상담 LLM 사전학습 및 Instruction Tuning 데이터)<br>화면의 예시 민원은 임의로 작성한 문장임.
   </footer>
 </main>
 
@@ -406,7 +394,7 @@ const nice = l => String(l).replace(/_/g, "·");
 /* theme */
 function setThemeIcon() {
   const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
-  $("theme").innerHTML = `<svg><use href="#${dark ? "i-sun" : "i-moon"}"/></svg>`;
+  $("theme").textContent = dark ? "밝은 화면" : "어두운 화면";
 }
 $("theme").onclick = () => {
   const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -432,7 +420,7 @@ EXAMPLES.forEach(([name, text]) => {
 async function api(path, opts) {
   const r = await fetch(path, opts);
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "요청을 처리하지 못했어요. 잠시 뒤 다시 해 주세요");
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "요청 처리 실패. 잠시 후 다시 시도해 주세요");
   return j;
 }
 
@@ -448,8 +436,8 @@ function renderRoute() {
   if (!last) return;
   const auto = last.confidence >= th, r = $("route");
   r.className = "badge " + (auto ? "ok" : "warn");
-  r.innerHTML = `<svg><use href="#${auto ? "i-check" : "i-user"}"/></svg>${auto ? "자동 처리" : "담당자 확인"}`;
-  $("why").textContent = auto ? `확신이 기준 ${th.toFixed(2)} 이상이에요` : `확신이 기준 ${th.toFixed(2)}보다 낮아요`;
+  r.textContent = auto ? "자동 배정" : "담당자 검토";
+  $("why").textContent = auto ? `확신도 기준 ${th.toFixed(2)} 이상` : `확신도 기준 ${th.toFixed(2)} 미만`;
   $("ring").style.stroke = auto ? "var(--accent)" : "var(--warn)";
 }
 
@@ -457,7 +445,7 @@ function renderResult(ms) {
   show("out");
   $("out").classList.remove("fade-in"); void $("out").offsetWidth; $("out").classList.add("fade-in");
   const c = last.confidence;
-  $("head").textContent = `${nice(last.label)} 분야 민원이에요`;
+  $("head").innerHTML = `<small>담당 분야</small>${esc(nice(last.label))}`;
   countUp($("pct"), Math.round(c * 100), "%");
   requestAnimationFrame(() => $("ring").style.strokeDashoffset = String(RING * (1 - c)));
   renderRoute();
@@ -473,16 +461,16 @@ function renderResult(ms) {
     return esc(e.word);
   }).join(" ");
   $("evi-note").textContent = n
-    ? "강조한 단어를 지우면 이 분야일 확률이 떨어져요. 진할수록 더 많이 떨어져요."
-    : "한 단어보다 문장 전체를 보고 판단했어요. 어떤 단어 하나를 지워도 결과가 거의 그대로예요.";
+    ? "밑줄 단어 삭제 시 해당 분야 확률 하락 (밑줄이 굵을수록 하락 폭 큼)"
+    : "특정 단어보다 문장 전체 기준으로 판단 (단어 하나를 지워도 결과 변화 거의 없음)";
   $("json").textContent = JSON.stringify(last, null, 2);
 }
 
 async function run() {
   const text = ta.value.trim();
   if (!text) { $("err").textContent = "민원 내용을 입력해 주세요"; ta.focus(); return; }
-  if (!modelReady) { $("err").textContent = "모델이 아직 준비되지 않았어요"; return; }
-  const btn = $("go"); btn.setAttribute("aria-busy", "true"); btn.innerHTML = `<span class="spin"></span><span>분류하는 중</span>`;
+  if (!modelReady) { $("err").textContent = "모델 준비 중. 잠시 후 다시 시도해 주세요"; return; }
+  const btn = $("go"); btn.setAttribute("aria-busy", "true"); btn.innerHTML = `<span class="spin"></span><span>분류 중</span>`;
   show("loading");
   const t0 = performance.now();
   try {
@@ -490,7 +478,7 @@ async function run() {
     renderResult(performance.now() - t0);
     if (ragReady && refsFor !== text) findRefs(text);
   } catch (e) { $("err").textContent = e.message; show(last ? "out" : "empty"); }
-  finally { btn.removeAttribute("aria-busy"); btn.innerHTML = `<svg><use href="#i-spark"/></svg><span>분류하기</span>`; }
+  finally { btn.removeAttribute("aria-busy"); btn.innerHTML = `<span>분류</span>`; }
 }
 $("go").onclick = run;
 
@@ -522,12 +510,12 @@ $("reset").onclick = () => { $("th").value = recIndex; setThreshold(recIndex); }
 api("/api/info").then(info => {
   modelReady = info.model_ready;
   $("status-dot").className = "dot" + (modelReady ? "" : " off");
-  $("status-text").textContent = modelReady ? "모델 준비됨 · klue/roberta-base · 18개 분야" : "모델 파일이 아직 없어요";
+  $("status-text").textContent = modelReady ? "모델 정상 · klue/roberta-base · 18개 분야" : "모델 파일 없음";
   curve = info.curve && info.curve.length ? info.curve : [{ threshold: info.threshold, auto_rate: NaN, auto_acc: NaN }];
   th = info.threshold;
   recIndex = Math.max(0, curve.findIndex(c => Math.abs(c.threshold - th) < 1e-9));
   const r = $("th"); r.max = curve.length - 1; r.value = recIndex; setThreshold(recIndex);
-}).catch(e => { $("status-text").textContent = "서버에 연결하지 못했어요"; $("err").textContent = e.message; });
+}).catch(e => { $("status-text").textContent = "서버 연결 실패"; $("err").textContent = e.message; });
 
 /* batch */
 function renderBatch() {
@@ -541,21 +529,21 @@ function renderBatch() {
   const by = {}; rows.forEach(r => { by[r.label] = (by[r.label] || 0) + 1; });
   const cats = Object.entries(by).sort((a, b) => b[1] - a[1]), top = cats[0][1];
   $("cats").innerHTML = cats.slice(0, 8).map(([l, c]) => `<div class="row"><span>${esc(nice(l))}</span><div class="bar"><span style="width:${100 * c / top}%"></span></div><span class="pc num">${c}</span></div>`).join("");
-  $("btab").innerHTML = rows.slice(0, 8).map(r => `<tr><td class="t" title="${esc(r.text)}">${esc(r.text)}</td><td>${esc(nice(r.label))}</td><td class="num">${Math.round(r.confidence * 100)}%</td><td><span class="badge ${r.auto ? "ok" : "warn"}"><svg><use href="#${r.auto ? "i-check" : "i-user"}"/></svg><span class="lbl">${r.auto ? "자동" : "확인"}</span></span></td></tr>`).join("");
+  $("btab").innerHTML = rows.slice(0, 8).map(r => `<tr><td class="t" title="${esc(r.text)}">${esc(r.text)}</td><td>${esc(nice(r.label))}</td><td class="num">${Math.round(r.confidence * 100)}%</td><td><span class="badge ${r.auto ? "ok" : "warn"}"><span class="lbl">${r.auto ? "자동 배정" : "검토"}</span></span></td></tr>`).join("");
   $("bout").hidden = false;
 }
 async function upload(f) {
   if (!f) return;
   $("berr").textContent = "";
-  if (!/\.csv$/i.test(f.name)) { $("berr").textContent = "CSV 파일만 올릴 수 있어요"; return; }
-  if (!modelReady) { $("berr").textContent = "모델이 아직 준비되지 않았어요"; return; }
-  const d = $("drop"); d.querySelector("b").textContent = `${f.name} 분류하는 중…`;
+  if (!/\.csv$/i.test(f.name)) { $("berr").textContent = "CSV 파일만 업로드 가능"; return; }
+  if (!modelReady) { $("berr").textContent = "모델 준비 중. 잠시 후 다시 시도해 주세요"; return; }
+  const d = $("drop"); d.querySelector("b").textContent = `${f.name} 분류 중…`;
   try {
     const fd = new FormData(); fd.append("file", f);
     const j = await api("/api/batch", { method: "POST", body: fd });
     batchRows = j.rows; renderBatch();
   } catch (e) { $("berr").textContent = e.message; }
-  finally { d.querySelector("b").textContent = "CSV 파일을 끌어다 놓거나 눌러서 올리세요"; $("file").value = ""; }
+  finally { d.querySelector("b").textContent = "CSV 파일 끌어다 놓기 또는 클릭하여 선택"; $("file").value = ""; }
 }
 $("file").onchange = () => upload($("file").files[0]);
 const drop = $("drop");
@@ -574,7 +562,7 @@ $("sample").onclick = e => { e.preventDefault(); e.stopPropagation(); download("
 $("dl").onclick = () => {
   if (!batchRows) return;
   const lines = ["text,label,confidence,route,top2,top2_prob,top3,top3_prob"].concat(batchRows.map(r =>
-    [q(r.text), q(r.label), r.confidence.toFixed(4), q(r.confidence >= th ? "자동 처리" : "담당자 확인"),
+    [q(r.text), q(r.label), r.confidence.toFixed(4), q(r.confidence >= th ? "자동 배정" : "담당자 검토"),
      q(r.top[1]?.label || ""), (r.top[1]?.prob ?? "").toString(), q(r.top[2]?.label || ""), (r.top[2]?.prob ?? "").toString()].join(",")));
   download("minwon_result.csv", lines.join("\n") + "\n");
 };
@@ -589,24 +577,24 @@ let draftOff = false;
 function setDraftReady(ok, hint) {
   const b = $("write");
   if (!ok) {
-    b.disabled = true; b.style.opacity = .5; b.title = hint || "초안 기능이 꺼져 있어요";
-    if (!writing && $("draft").classList.contains("placeholder")) $("draft").textContent = "지금은 초안 기능이 꺼져 있어요. " + (hint || "");
+    b.disabled = true; b.style.opacity = .5; b.title = hint || "초안 기능 꺼짐";
+    if (!writing && $("draft").classList.contains("placeholder")) $("draft").textContent = "현재 초안 기능 꺼짐. " + (hint || "");
     draftOff = true;
   } else if (draftOff) {
     b.disabled = false; b.style.opacity = ""; b.title = ""; draftOff = false;
-    if ($("draft").classList.contains("placeholder")) $("draft").textContent = "초안은 한 건에 약 10~30초 걸려요 (맥에서 Qwen2.5-7B 4비트)";
+    if ($("draft").classList.contains("placeholder")) $("draft").textContent = "초안 작성 소요 시간: 건당 약 10~30초 (맥, Qwen2.5-7B 4비트)";
   }
 }
 function pollRag() {
   api("/api/rag/info").then(i => {
-    if (!i.available) { $("rag-status").textContent = "상담 데이터가 없어 꺼져 있어요"; return; }
-    if (i.state === "ready") { ragReady = true; $("rag-status").textContent = `과거 상담 ${i.docs.toLocaleString()}건에서 찾아요 · 하이브리드 검색` + (i.draft_ready ? (i.draft_via === "server" ? " · 초안 서버 연결됨" : "") : " · 초안 기능 꺼짐");
+    if (!i.available) { $("rag-status").textContent = "상담 데이터 없음 (기능 꺼짐)"; return; }
+    if (i.state === "ready") { ragReady = true; $("rag-status").textContent = `과거 상담 ${i.docs.toLocaleString()}건 대상 · 하이브리드 검색` + (i.draft_ready ? (i.draft_via === "server" ? " · 초안 서버 연결" : "") : " · 초안 기능 꺼짐");
       setDraftReady(i.draft_ready, i.draft_hint);
       if (!i.draft_ready) setTimeout(pollRag, 10000);   // 초안 서버를 나중에 켜도 알아서 다시 켜지게
       return; }
-    if (i.state === "error") { $("rag-status").textContent = "불러오지 못했어요"; $("gerr").textContent = i.error; return; }
-    $("rag-status").textContent = "검색 준비 중 (처음 한 번 약 1분)"; setTimeout(pollRag, 3000);
-  }).catch(() => { $("rag-status").textContent = "서버에 연결하지 못했어요"; });
+    if (i.state === "error") { $("rag-status").textContent = "불러오기 실패"; $("gerr").textContent = i.error; return; }
+    $("rag-status").textContent = "검색 준비 중 (최초 1회 약 1분)"; setTimeout(pollRag, 3000);
+  }).catch(() => { $("rag-status").textContent = "서버 연결 실패"; });
 }
 pollRag();
 
@@ -621,7 +609,7 @@ function renderRefs(list, ms) {
 }
 
 async function findRefs(text) {
-  if (!ragReady) { $("gerr").textContent = "검색을 준비하는 중이에요. 잠시 뒤 다시 눌러 주세요"; return null; }
+  if (!ragReady) { $("gerr").textContent = "검색 준비 중. 잠시 후 다시 시도해 주세요"; return null; }
   $("gerr").textContent = "";
   const t0 = performance.now();
   $("refs").innerHTML = '<div class="skel" style="height:96px;border-radius:16px"></div>'.repeat(3);
@@ -630,7 +618,7 @@ async function findRefs(text) {
     refs = j.results; refsFor = text; renderRefs(refs, performance.now() - t0); return refs;
   } catch (e) { $("gerr").textContent = e.message; $("refs").innerHTML = ""; return null; }
 }
-$("find").onclick = () => { const t = ta.value.trim(); if (!t) { $("gerr").textContent = "위에 민원 내용을 먼저 넣어 주세요"; return; } findRefs(t); };
+$("find").onclick = () => { const t = ta.value.trim(); if (!t) { $("gerr").textContent = "민원 내용을 먼저 입력해 주세요"; return; } findRefs(t); };
 
 const SPEC = /(제\s?\d+\s?조(?:의\s?\d+)?(?:\s?제\s?\d+\s?항)?|\d{2,4}-\d{3,4}-\d{4}|\d{4}\s?[.년]\s?\d{1,2}\s?[.월](?:\s?\d{1,2}\s?일?)?|\d[\d,]*(?:\.\d+)?\s?(?:만\s?원|억\s?원|원|%|개월|일 이내))/g;
 function decorate(t) {
@@ -639,24 +627,24 @@ function decorate(t) {
 function renderChecks(t) {
   const han = (t.match(/[一-鿿]/g) || []).length, cites = new Set((t.match(/\[(\d)\]/g) || [])).size;
   const items = [];
-  if (han > 5) items.push(["⚠️", `한자·중국어가 ${han}자 섞였어요. 다시 쓰거나 고쳐야 해요(평가 때 100건 중 4건에서 생김)`]);
-  if (mode === "rag") items.push([cites ? "🔗" : "•", cites ? `참고 상담 ${cites}건을 근거로 표시했어요` : "근거 번호를 붙이지 않았어요(평가 때도 50건 중 3건만 붙임). 왼쪽 상담과 직접 비교해 주세요"]);
-  if (/▲/.test(t)) items.push(["⚠️", "참고 상담에서 가린 글자(▲)를 그대로 옮겼어요. 그 주변 부서·장소 이름은 참고 상담 것일 수 있어요"]);
-  if (/확인 필요/.test(t)) items.push(["📝", "'확인 필요'라고 적은 부분이 있어요. 담당 부서에 확인하세요"]);
+  if (han > 5) items.push(["주의", `한자·중국어 ${han}자 혼입. 재작성 또는 수정 필요 (평가 시 100건 중 4건 발생)`]);
+  if (mode === "rag") items.push(["근거", cites ? `참고 상담 ${cites}건 근거 표시` : "근거 번호 미표시 (평가 시 50건 중 3건만 표시). 왼쪽 상담과 직접 대조 필요"]);
+  if (/▲/.test(t)) items.push(["주의", "참고 상담의 가림 글자(▲)를 그대로 옮김. 주변 부서·장소명은 참고 상담 내용일 가능성 있음"]);
+  if (/확인 필요/.test(t)) items.push(["확인", "'확인 필요' 표시 부분 있음. 담당 부서 확인 필요"]);
   const n = (t.match(SPEC) || []).length;
-  items.push(["🔎", n ? `조항·전화번호·날짜·금액 ${n}곳은 실제와 맞는지 꼭 확인하세요` : "조항·전화번호·날짜·금액은 없어요. 부서 이름이 나오면 실제 담당 부서인지 확인하세요"]);
-  $("checks").innerHTML = items.map(([i, s]) => `<div><i>${i}</i><span>${esc(s)}</span></div>`).join("");
+  items.push(["확인", n ? `조항·전화번호·날짜·금액 ${n}곳 사실 확인 필요` : "조항·전화번호·날짜·금액 없음. 부서명이 나오면 실제 담당 부서 여부 확인 필요"]);
+  $("checks").innerHTML = items.map(([i, s]) => `<div><i class="${i === "주의" ? "w" : ""}">${i}</i><span>${esc(s)}</span></div>`).join("");
   $("checks").hidden = false;
 }
 
 async function writeDraft() {
   const text = ta.value.trim();
-  if (!text) { $("gerr").textContent = "위에 민원 내용을 먼저 넣어 주세요"; return; }
+  if (!text) { $("gerr").textContent = "민원 내용을 먼저 입력해 주세요"; return; }
   if (writing) { writing.abort(); return; }
   let ctx = [];
   if (mode === "rag") { ctx = (refs && refsFor === text) ? refs : await findRefs(text); if (!ctx) return; }
   const btn = $("write"), box = $("draft");
-  btn.innerHTML = `<span class="spin"></span><span>쓰는 중 · 멈추기</span>`;
+  btn.innerHTML = `<span class="spin"></span><span>작성 중 · 중지</span>`;
   box.className = "draft"; box.innerHTML = '<span class="hint">모델 불러오는 중…</span>'; $("checks").hidden = true; $("gerr").textContent = "";
   writing = new AbortController();
   const t0 = performance.now(); let out = "";
@@ -664,7 +652,7 @@ async function writeDraft() {
   try {
     const r = await fetch("/api/draft", { method: "POST", headers: { "Content-Type": "application/json" }, signal: writing.signal,
       body: JSON.stringify({ text, source: $("org").value.trim(), context: ctx, mode }) });
-    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.detail || "초안을 만들지 못했어요"); }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.detail || "초안 작성 실패"); }
     const rd = r.body.getReader(), dec = new TextDecoder();
     for (;;) {
       const { value, done } = await rd.read(); if (done) break;
@@ -673,11 +661,11 @@ async function writeDraft() {
     }
     box.innerHTML = decorate(out.trim()); renderChecks(out);
   } catch (e) {
-    if (e.name === "AbortError") { box.innerHTML = decorate(out) + '<span class="hint"> (멈춤)</span>'; }
-    else { $("gerr").textContent = e.message; if (!out) { box.className = "draft placeholder"; box.textContent = "초안을 만들지 못했어요"; } }
+    if (e.name === "AbortError") { box.innerHTML = decorate(out) + '<span class="hint"> (중지됨)</span>'; }
+    else { $("gerr").textContent = e.message; if (!out) { box.className = "draft placeholder"; box.textContent = "초안 작성 실패"; } }
   } finally {
     clearInterval(tick); $("draft-time").textContent = `${((performance.now() - t0) / 1000).toFixed(1)}초`;
-    writing = null; btn.innerHTML = `<svg><use href="#i-spark"/></svg><span>답변 초안 쓰기</span>`;
+    writing = null; btn.innerHTML = `<span>답변 초안 작성</span>`;
   }
 }
 $("write").onclick = writeDraft;
